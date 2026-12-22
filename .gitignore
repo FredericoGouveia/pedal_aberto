@@ -10,6 +10,9 @@ dist/
 .env.*
 *.pem
 
+# Dados de execução da aplicação
+app/dados/estado.json
+
 # Documentos locais do grupo (não vão para o GitHub)
 notas.md
 pedal_aberto.docx

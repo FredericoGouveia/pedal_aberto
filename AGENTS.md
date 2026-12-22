@@ -2,13 +2,15 @@
 
 Regras técnicas do repositório do trabalho prático de ADS (Pedal Aberto, gestão de reparações de bicicletas). Aplicam-se a qualquer pessoa ou agente que trabalhe aqui.
 
+Instruções diretas do líder no chat prevalecem sobre este ficheiro. Ler também `README.md` e `diagramas/README.md` antes de alterar regras de domínio ou modelos.
+
 ## 1. Nomenclatura de pastas e ficheiros
 
 - Pastas e ficheiros em minúsculas, sem espaços, sem acentos e sem caracteres especiais.
 - Separador único: `_` (snake_case). Exemplos: `diagrama_classes`, `pedal_aberto.pdf`, `casos_uso.md`.
 - Exceções: ficheiros convencionais `README.md`, `AGENTS.md`, `.github/CODEOWNERS` e `.gitkeep`.
 - Proibido em nomes: espaços, `-`, acentos (`ç`, `ã`, `é`, ...), parênteses e símbolos.
-- Código-fonte segue a convenção da linguagem ou ferramenta (por exemplo, componentes React em PascalCase dentro de `app/`). Pastas, documentação, assets e diagramas seguem sempre a regra acima.
+- Código-fonte segue a convenção da linguagem ou ferramenta. Componentes React em `PascalCase.tsx`; módulos TypeScript em `snake_case.ts`; pastas de código em `snake_case`. Ficheiros de rota do Next.js ficam com os nomes fixos da ferramenta (`page.tsx`, `layout.tsx`, `route.ts`, `loading.tsx`, `error.tsx`).
 - Um nome descreve o conteúdo, não a data nem a pessoa: `requisitos.md`, não `requisitos_v2_final.md`.
 
 ## 2. Estrutura do repositório
@@ -19,30 +21,45 @@ Regras técnicas do repositório do trabalho prático de ADS (Pedal Aberto, gest
 ├── README.md
 ├── .github/CODEOWNERS
 ├── .gitignore
+├── app/                    # aplicação Next.js (TypeScript, App Router)
+│   ├── dados/
+│   │   ├── inicial.json    # dados fictícios versionados
+│   │   └── estado.json     # dados de execução, ignorado no Git
+│   ├── src/
+│   │   ├── app/            # layout, páginas e route handlers
+│   │   ├── components/     # componentes React
+│   │   └── lib/            # domínio, persistência e validação
+│   ├── tests/              # testes Vitest
+│   ├── public/
+│   ├── README.md
+│   └── package.json
 ├── diagramas/
 │   ├── diagrama_casos_uso/
 │   ├── diagrama_classes/
 │   ├── diagrama_sequencia/
 │   └── diagrama_estados/
-├── app/              # aplicação Next.js (a criar)
-└── relatorio/        # relatório (a criar)
+└── relatorio/              # fontes Markdown, evidências e PDF final
 ```
 
-Os documentos locais do grupo (notas, docx e PDFs de apoio) ficam fora do Git, listados no `.gitignore`.
+- Os documentos locais do grupo (notas, docx e PDFs de apoio) ficam fora do Git, listados no `.gitignore`.
+- A aplicação vive dentro de `app/`; o projeto Next.js tem a raiz em `app/`.
+- Os dados fictícios versionados ficam em `app/dados/inicial.json`. O ficheiro de execução `app/dados/estado.json` é uma cópia local de `inicial.json` e nunca é commitado.
+- O relatório final fica em `relatorio/relatorio.pdf`; as fontes e evidências ficam em `relatorio/`.
 
 ## 3. Regras do GitHub
 
 - A branch `main` é a versão estável e está protegida.
 - Ninguém faz push direto para `main`. Tudo entra por Pull Request, incluindo alterações pequenas.
-- Uma branch por tarefa, criada a partir de `main`, com o nome `<nome>/<assunto>` em minúsculas e snake_case: `joao/casos_uso`, `goncalo/requisitos`.
+- Uma branch por tarefa, criada a partir de `main`, com o nome `<nome>/<assunto>` em minúsculas e snake_case: `joao/ecras`, `goncalo/levantamento`.
 - Cada PR precisa de pelo menos 1 aprovação do líder (`@FredericoGouveia`, definido em `.github/CODEOWNERS`). Sem essa aprovação não há merge.
 - O líder revê e aprova. Só o líder faz merge; os restantes membros não fazem merge dos próprios PRs.
 - Se o PR receber novos commits depois de aprovado, a aprovação é anulada e o líder tem de rever outra vez.
-- PRs pequenos e focados numa tarefa. A descrição diz o que mudou e como testar.
+- PRs pequenos e focados numa tarefa. A descrição diz o que mudou, como testar e que comandos foram executados.
 - Responder aos comentários da revisão e resolver as conversas antes do merge.
 - Proibido force push e apagar `main`.
-- Commits em português, curtos, no imperativo: `adiciona diagrama de classes`, `corrige validacao de entrega`.
+- Commits em português, curtos, no imperativo: `adiciona regras de codigo`, `corrige validacao de entrega`.
 - Nunca commitar segredos, credenciais, `.env`, `node_modules`, builds nem ficheiros temporários.
+- Antes de pedir revisão, atualizar a branch com `main` e resolver conflitos.
 - Depois do merge, apagar a branch da tarefa.
 
 ## 4. Diagramas
@@ -82,3 +99,108 @@ npx @mermaid-js/mermaid-cli@12 -i vetorizado/diagrama_classes.mmd -o diagrama_cl
 - Validar a sintaxe e abrir o PDF e o PNG antes de pedir revisão; um diagrama que não renderiza não entra.
 - Usar a notação da UC: no diagrama de casos de uso, `usecase-beta` com `actor`, `systemBoundary`, `..> : include` e `..> : extend` (elipses e atores UML); nos restantes, visibilidade `+` e `-`, multiplicidades entre aspas, tipos em português (`Texto`, `Data`, `Booleano`), guardas entre `[ ]` e efeitos depois de `/` nos estados e na sequência.
 - O nome dos ficheiros identifica o diagrama, não a versão nem a data.
+- Alterações às regras de negócio têm de atualizar os diagramas afetados e o `diagramas/README.md`; modelos e aplicação têm de dizer o mesmo.
+
+## 5. Aplicação e stack
+
+- Stack: Next.js com App Router, React, TypeScript em modo `strict`, Node.js e npm. Sem base de dados externa: persistência local em JSON.
+- Gestor de pacotes: `npm`. Não usar `pnpm`, `yarn` ou `bun` sem indicação do líder. Commitar `package-lock.json`; nunca `node_modules`.
+- Sem bibliotecas de UI nem Tailwind: CSS Modules por componente e variáveis CSS globais em `src/app/globals.css`.
+- Autenticação real está fora do âmbito. A aplicação usa seleção de perfil de teste no ecrã inicial: Rececionista, Mecânico ou Cliente. Não inventar passwords, cookies de sessão nem integrações externas.
+- Alteração 11 (reabrir pedido cancelado): fica na análise e nos modelos; não implementar na primeira versão da aplicação sem indicação do líder.
+- Pagamentos e notificações estão fora do âmbito. Não acrescentar funcionalidades que não estejam nos requisitos.
+
+Comandos da aplicação, executados dentro de `app/`:
+
+```bash
+npm install
+npm run dev       # http://localhost:3000
+npm run lint
+npm run test      # Vitest, uma execução
+npm run build
+```
+
+- Todos os scripts têm de existir em `app/package.json`; a base é criada pelo líder com estes comandos.
+- Antes de abrir PR: `npm run lint`, `npm run test` e `npm run build` têm de passar.
+
+## 6. Estilo de código
+
+### Nomes e variáveis
+
+- Código em português de Portugal, sem acentos nem cedilha em identificadores: `descricaoAvaria`, `numeroSerie`, `dataEntrada`, `pedidoReparacao`.
+- Variáveis, parâmetros e funções: `camelCase`. Exemplos: `codigoPedido`, `estadoAtual`, `registarPedido`, `iniciarReparacao`.
+- Constantes de módulo: `UPPER_SNAKE_CASE`. Exemplos: `ESTADOS_ABERTOS`, `PRAZO_ENTREGA`.
+- Classes, tipos, interfaces, enumerações e componentes: `PascalCase`. Exemplos: `PedidoReparacao`, `EstadoPedido`, `RegistoPedidos`, `PedidoCard`.
+- Booleanos com prefixo `tem`, `pode`, `esta` ou `deve`: `temPedidoEmAberto`, `podeEntregar`, `estaEmAberto`.
+- Arrays e coleções no plural: `pedidos`, `bicicletas`, `mecanicos`. Mapas indexados no singular com sufixo: `pedidoPorCodigo`, `clientePorId`.
+- Proibidas abreviaturas (`ped`, `mec`, `desc`, `num`, `cli`) e nomes genéricos (`data` isolado, `item`, `obj`, `tmp`, `aux`, `coisa`). Usar o nome do domínio.
+- IDs e códigos são `string`, nunca `number`. Datas em ISO 8601 (`YYYY-MM-DD` ou ISO completo), nunca timestamps numéricos em JSON.
+- Nomes de classes do domínio iguais aos do diagrama de classes, sem acentos: `PedidoReparacao`, `Mecanico`, `Rececionista`, `Cliente`, `Bicicleta`.
+- Valores internos dos estados: `RECEBIDO`, `EM_REPARACAO`, `PRONTO_PARA_ENTREGA`, `ENTREGUE`, `CANCELADO`. Rótulos para o utilizador em PT-PT com acentos: `Recebido`, `Em reparação`, `Pronto para entrega`, `Entregue`, `Cancelado`.
+
+### TypeScript e funções
+
+- `strict: true`. Nunca `any`; usar `unknown` e validar antes de usar. Sem `@ts-ignore` nem `@ts-expect-error` sem justificação aprovada pelo líder.
+- `const` por omissão; `let` só quando a variável é reatribuída; nunca `var`. Não mutar parâmetros nem objetos recebidos.
+- Igualdade com `===` e `!==`. Usar `async`/`await`; não encadear `.then()` em lógica nova. Tratar erros, não os ignorar em `catch` vazios.
+- Funções de domínio puras e sem dependências de React/Next. A pasta `src/lib/` não importa componentes nem usa `"use client"`.
+- Exportar tipos explícitos nas funções públicas e nos props dos componentes. Um componente por ficheiro.
+- Comentários só para explicar decisões não óbvias; sem código comentado, sem `console.log` esquecido e sem TODOs sem contexto.
+
+### React, Next.js e CSS
+
+- Server Components por omissão. `"use client"` só em componentes que precisam de estado, efeitos ou eventos; não pôr `"use client"` em layouts ou páginas que só compõem dados.
+- Não usar `useEffect` para buscar dados quando o Server Component ou o route handler o pode fazer.
+- Componentes não contêm regras de negócio: recebem dados e chamam a API; as regras vivem em `src/lib/`.
+- Handlers de eventos: `ao...`, por exemplo `aoSubmeter`, `aoConfirmarEntrega`, `aoCancelarPedido`.
+- Importações com o alias `@/` (por exemplo `@/lib/dominio/pedido_reparacao`). Ordem: bibliotecas externas, depois `@/...`, depois CSS. Sem caminhos relativos com `../../`.
+- Formulários com `<label>` associado a cada campo, `name` explícito, botões com `type` correto e `disabled` durante o envio. Mensagens de erro e sucesso com `role="status"` ou `aria-live="polite"`.
+- CSS: CSS Modules `*.module.css`; classes em `camelCase`; cores, espaçamentos e raios como variáveis em `globals.css`; sem estilos inline salvo valores dinâmicos.
+- Textos de interface em PT-PT, claros e curtos. Não mostrar valores internos (`EM_REPARACAO`) ao utilizador; mostrar o rótulo (`Em reparação`).
+
+## 7. Domínio, dados e API
+
+### Regras de negócio obrigatórias
+
+- Uma bicicleta só pode ter um pedido em aberto. Está em aberto todo o pedido que não esteja `ENTREGUE` nem `CANCELADO`.
+- `Registar pedido` cria um pedido `RECEBIDO` com código único; data de entrada na criação.
+- `Iniciar reparação` exige estado `RECEBIDO` e um mecânico atribuído; passa a `EM_REPARACAO` e registra a data de início.
+- `Atualizar progresso` exige estado `EM_REPARACAO` e descrição não vazia; acrescenta um registo ao histórico, sem mudar de estado.
+- `Concluir reparação` exige estado `EM_REPARACAO`; passa a `PRONTO_PARA_ENTREGA` e registra a data de conclusão.
+- `Entregar bicicleta` exige estado `PRONTO_PARA_ENTREGA`; passa a `ENTREGUE` e registra a data de entrega. Nos restantes estados recusa e o estado mantém-se.
+- `Cancelar pedido` só é permitido em `RECEBIDO`; passa a `CANCELADO` e registra a data de cancelamento.
+- `Atribuir pedido a mecânico` só é permitido em pedido em aberto; o mecânico só inicia, atualiza ou conclui pedidos que lhe foram atribuídos.
+- O código do pedido tem o formato `PA-AAAA-NNNN` (exemplo: `PA-2026-0001`), é único e nunca é reutilizado.
+- As regras são validadas no domínio/servidor. A interface pode mostrar a mesma validação para conforto, mas nunca é a única barreira.
+
+### Dados
+
+- `app/dados/inicial.json` contém dados fictícios versionados: funcionários, clientes, bicicletas e pedidos de exemplo. Sem dados pessoais reais.
+- `app/dados/estado.json` é a cópia de trabalho criada no arranque a partir de `inicial.json` se não existir. Nunca commitar.
+- Registos de progresso são imutáveis: uma atualização acrescenta um novo registo ao histórico do pedido.
+- Os dados seguem os campos do diagrama de classes (`codigo`, `dataEntrada`, `descricaoAvaria`, `estado`, datas opcionais, etc.). Alterar o formato exige atualizar modelos, relatório e testes.
+
+### API
+
+- Route handlers em `app/src/app/api/**/route.ts`, em JSON. Nomes de recursos em português e no plural: `/api/pedidos`, `/api/clientes`, `/api/bicicletas`, `/api/mecanicos`.
+- Validar corpo e parâmetros no servidor. Estados: `200` para leitura ou operação aceite, `201` para criação, `400` para entrada inválida, `404` para pedido ou recurso inexistente, `409` para conflito com regra de negócio (pedido em aberto, entrega prematura, estado inválido).
+- Erros em JSON: `{ "erro": "mensagem clara em PT-PT" }`. Sem stack traces nem detalhes internos.
+- Código de pedido inválido ou inexistente devolve `404` na consulta; a entrega recusada devolve `409` e não altera o estado.
+- Não confiar em IDs ou estados enviados pelo cliente; ler o estado atual do registo antes de validar qualquer transição.
+
+## 8. Testes e verificação
+
+- Testes automatizados com Vitest, em `app/tests/`, executados com `npm test`. Testes determinísticos, sem rede e sem partilhar estado entre si; cada teste cria ou reinicia os seus dados.
+- Seis cenários obrigatórios: registo válido; registo duplicado para a mesma bicicleta com pedido em aberto; início de reparação; conclusão de reparação; entrega válida; recusa de entrega prematura. Cobrir também cancelamento, código inválido e operação em estado errado.
+- Os testes de domínio não dependem de `estado.json` real; usar objetos ou cópias de dados de teste.
+- Testes manuais e evidências (condição inicial, ação, resultado esperado, resultado observado e capturas) ficam em `relatorio/testes.md` e `relatorio/evidencias/`.
+- A aplicação tem de ser executável seguindo apenas `app/README.md`: pré-requisitos, `npm install`, `npm run dev`, perfis de teste, dados fictícios e como repor os dados.
+- Qualquer alteração de comportamento atualiza testes, README, requisitos e diagramas afetados.
+
+## 9. Segurança
+
+- Todos os dados são fictícios. Proibido usar dados pessoais reais, credenciais reais ou serviços externos.
+- Nunca commitar `.env`, chaves, tokens ou passwords. Não há segredos no código.
+- Não usar `dangerouslySetInnerHTML`; deixar o React escapar o texto. Não concatenar HTML nem SQL (não há SQL neste projeto).
+- Não registar payloads completos nem dados pessoais em logs; mensagens de erro não expõem caminhos internos nem stack traces.
+- Não acrescentar dependências sem aprovação do líder. Não executar `npm install` global sem necessidade.
