@@ -93,13 +93,13 @@ Participantes: Rececionista, `ecrã: Entrega`, `registo: RegistoPedidos`, `pedid
 - `[*] --> Recebido`: estado inicial quando o pedido é criado.
 - `Recebido --> Em reparação`: evento `iniciarReparacao`, guarda `[mecanicoAtribuido]`, efeito `/ registarInicio()`.
 - `Recebido --> Cancelado`: evento `cancelar`, guarda `[estado = Recebido]`, efeito `/ registarCancelamento()`.
-- `Recebido --> Recebido`: evento interno `atribuirMecanico(mecanico)`, guarda `[mecanico != null]`; a atribuição não muda de estado.
 - `Em reparação --> Em reparação`: evento `atualizarProgresso`, guarda `[descricao != ""]`, efeito `/ adicionarRegistoProgresso(descricao)`; atualiza o progresso sem mudar de estado.
 - `Em reparação --> Pronto para entrega`: evento `concluirReparacao`, guarda `[estado = Em reparação]`, efeito `/ registarConclusao()`.
 - `Pronto para entrega --> Entregue`: evento `confirmarEntrega`, guarda `[estado = Pronto para entrega]`, efeito `/ registarDataEntrega()`.
 - `Cancelado --> Recebido`: evento `reabrir`, guarda `[bicicleta sem outro pedido em aberto]`, efeito `/ registarReabertura()`; cobre a alteração pedida pela oficina.
 - `Entregue --> [*]`: estado final. `Cancelado` fica terminal enquanto não for reaberto; a reabertura é a única saída para `Recebido`.
 - Cada estado tem uma descrição do que representa. As notas registam o cancelamento, a regra de entrega, o efeito das atualizações de progresso e a reabertura.
+- A atribuição de mecânico é um evento interno que não muda de estado; fica no caso de uso `Atribuir pedido a mecânico` e na operação `PedidoReparacao.atribuirMecanico()`, por isso não aparece como transição do diagrama de estados.
 
 ## Renderizar
 

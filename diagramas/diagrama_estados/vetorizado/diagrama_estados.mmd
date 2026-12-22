@@ -1,5 +1,5 @@
 stateDiagram-v2
-    direction LR
+    direction TB
     accTitle: Estados do PedidoReparacao
     accDescr: Ciclo de vida de um pedido de reparação, com as transições válidas, guardas e efeitos, incluindo a reabertura de um pedido cancelado.
 
@@ -10,7 +10,6 @@ stateDiagram-v2
     state "Cancelado" as Cancelado
 
     Recebido : Aguarda atribuição de mecânico e início da reparação
-    Recebido : atribuirMecanico(mecanico) [mecanico != null]
     EmReparacao : Reparação em curso, aceita atualizações de progresso
     ProntoParaEntrega : Reparação concluída, aguarda confirmação de entrega
     Entregue : Bicicleta entregue ao cliente, estado final
