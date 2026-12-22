@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./layout.module.css";
 import "./globals.css";
@@ -18,14 +17,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className={styles.corpo}>
         <header className={styles.cabecalho}>
           <div className={styles.conteudoCabecalho}>
-            <Link href="/" className={styles.marca}>
-              Pedal Aberto
-            </Link>
-            <nav aria-label="Perfis" className={styles.navegacao}>
-              <Link href="/recepcao">Receção</Link>
-              <Link href="/mecanico">Mecânico</Link>
-              <Link href="/cliente">Cliente</Link>
-            </nav>
+            <span className={styles.marca}>Pedal Aberto</span>
           </div>
         </header>
         <main className={styles.conteudo}>{children}</main>
