@@ -1,0 +1,22 @@
+# Dependências e builds
+node_modules/
+.next/
+out/
+build/
+dist/
+
+# Ambiente e segredos
+.env
+.env.*
+*.pem
+
+# Sistema e temporários
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+~$*
+
+# IDE
+.vscode/
+.idea/
