@@ -19,7 +19,7 @@ JavaScript/TypeScript, React e Next.js (Node.js no backend).
 
 - `diagramas/`: diagramas UML em Mermaid, um por pasta, com fonte, PDF e PNG.
 - `AGENTS.md`: regras técnicas de nomenclatura, GitHub e diagramas.
-- `app/`: aplicação (a criar).
+- `app/`: aplicação Next.js com SQLite; instruções em `app/README.md`.
 - `relatorio/`: relatório (a criar).
 
 Os documentos locais do grupo (enunciado, notas e ficheiros de apoio) ficam apenas na máquina local e estão no `.gitignore`.
