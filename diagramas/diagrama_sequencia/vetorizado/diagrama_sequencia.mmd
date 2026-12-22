@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor Rececionista
+    participant App as Aplicação
+    participant Pedido as PedidoReparacao
+    actor Cliente
+
+    Rececionista->>App: confirmarEntrega(codigoPedido)
+    App->>Pedido: consultarEstado()
+    Pedido-->>App: estado
+    alt Estado diferente de PRONTO_PARA_ENTREGA
+        App-->>Rececionista: recusar entrega (pedido não está pronto)
+    else Estado igual a PRONTO_PARA_ENTREGA
+        App->>Pedido: confirmarEntrega()
+        Pedido-->>App: estado = ENTREGUE
+        App-->>Rececionista: entrega confirmada
+        Rececionista->>Cliente: entregar bicicleta
+    end

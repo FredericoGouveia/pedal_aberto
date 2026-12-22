@@ -1,0 +1,34 @@
+flowchart LR
+    rececionista([Rececionista])
+    mecanico([Mecânico])
+    cliente([Cliente])
+
+    subgraph Sistema["Sistema Pedal Aberto"]
+        direction TB
+        R([Registar pedido])
+        A([Atribuir pedido a mecânico])
+        C([Confirmar entrega])
+        X([Cancelar pedido])
+        L([Consultar pedidos])
+        MA([Consultar pedidos atribuídos])
+        I([Iniciar reparação])
+        F([Concluir reparação])
+        E([Consultar estado do pedido])
+        V([Verificar pedido em aberto da bicicleta])
+        VE([Verificar estado do pedido])
+
+        R -.->|«include»| V
+        C -.->|«include»| VE
+        X -.->|«include»| VE
+        I -.->|«include»| VE
+        A -.->|«extend»| R
+    end
+
+    rececionista --> R
+    rececionista --> C
+    rececionista --> X
+    rececionista --> L
+    mecanico --> MA
+    mecanico --> I
+    mecanico --> F
+    cliente --> E

@@ -1,0 +1,65 @@
+classDiagram
+    direction LR
+
+    class Cliente {
+        -idCliente : String
+        -nome : String
+        -telefone : String
+        -email : String
+        +consultarEstado(codigoPedido : String) PedidoReparacao
+    }
+
+    class Bicicleta {
+        -idBicicleta : String
+        -marca : String
+        -modelo : String
+        -numeroSerie : String
+        +temPedidoEmAberto() boolean
+    }
+
+    class PedidoReparacao {
+        -codigo : String
+        -dataEntrada : DateTime
+        -descricaoAvaria : String
+        -estado : EstadoPedido
+        +atribuirMecanico(mecanico : Mecanico) void
+        +iniciarReparacao() void
+        +concluirReparacao() void
+        +confirmarEntrega() void
+        +cancelar() void
+        +consultarEstado() EstadoPedido
+    }
+
+    class Mecanico {
+        -idMecanico : String
+        -nome : String
+        +consultarPedidosAtribuidos() List~PedidoReparacao~
+        +atualizarProgresso(pedido : PedidoReparacao) void
+    }
+
+    class Rececionista {
+        -idRececionista : String
+        -nome : String
+        +registarPedido(bicicleta : Bicicleta, descricaoAvaria : String) PedidoReparacao
+        +atribuirPedido(pedido : PedidoReparacao, mecanico : Mecanico) void
+        +confirmarEntrega(pedido : PedidoReparacao) void
+        +cancelarPedido(pedido : PedidoReparacao) void
+    }
+
+    class EstadoPedido {
+        <<enumeration>>
+        RECEBIDO
+        EM_REPARACAO
+        PRONTO_PARA_ENTREGA
+        ENTREGUE
+        CANCELADO
+    }
+
+    Cliente "1" -- "0..*" Bicicleta : possui
+    Bicicleta "1" -- "0..*" PedidoReparacao : refere-se
+    Mecanico "0..1" -- "0..*" PedidoReparacao : responsavel
+    Rececionista "1" -- "0..*" PedidoReparacao : regista
+    PedidoReparacao --> EstadoPedido : estado
+
+    note for Bicicleta "Uma bicicleta só pode ter um pedido em aberto (não Entregue nem Cancelado)"
+    note for PedidoReparacao "A entrega exige o estado Pronto para entrega; cancelar só antes de iniciar a reparação"
