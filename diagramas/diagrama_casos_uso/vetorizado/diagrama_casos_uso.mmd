@@ -10,7 +10,7 @@ flowchart LR
         AM([Atribuir pedido a mecânico])
         CP([Consultar pedidos])
         CH([Consultar histórico de pedidos])
-        CE([Confirmar entrega])
+        CE([Entregar bicicleta])
         CA([Cancelar pedido])
         CMA([Consultar pedidos atribuídos])
         IR([Iniciar reparação])
@@ -26,10 +26,10 @@ flowchart LR
         IR -.->|«include»| VEP
         CR -.->|«include»| VEP
         RB -.->|«extend»| RP
-        AM -.->|«extend»| RP
     end
 
     Rececionista --> RP
+    Rececionista --> AM
     Rececionista --> CP
     Rececionista --> CH
     Rececionista --> CE
