@@ -10,8 +10,9 @@ dist/
 .env.*
 *.pem
 
-# Dados de execução da aplicação
-app/dados/estado.json
+# Base de dados de execução da aplicação
+app/dados/*.db
+app/dados/*.db-*
 
 # Documentos locais do grupo (não vão para o GitHub)
 notas.md

@@ -23,8 +23,9 @@ Instruções diretas do líder no chat prevalecem sobre este ficheiro. Ler tamb�
 ├── .gitignore
 ├── app/                    # aplicação Next.js (TypeScript, App Router)
 │   ├── dados/
-│   │   ├── inicial.json    # dados fictícios versionados
-│   │   └── estado.json     # dados de execução, ignorado no Git
+│   │   ├── esquema.sql          # tabelas, chaves e restrições
+│   │   ├── dados_iniciais.sql   # dados fictícios versionados
+│   │   └── pedal_aberto.db      # base de dados de execução, ignorada
 │   ├── src/
 │   │   ├── app/            # layout, páginas e route handlers
 │   │   ├── components/     # componentes React
@@ -43,7 +44,7 @@ Instruções diretas do líder no chat prevalecem sobre este ficheiro. Ler tamb�
 
 - Os documentos locais do grupo (notas, docx e PDFs de apoio) ficam fora do Git, listados no `.gitignore`.
 - A aplicação vive dentro de `app/`; o projeto Next.js tem a raiz em `app/`.
-- Os dados fictícios versionados ficam em `app/dados/inicial.json`. O ficheiro de execução `app/dados/estado.json` é uma cópia local de `inicial.json` e nunca é commitado.
+- Os dados fictícios versionados ficam em `app/dados/dados_iniciais.sql` e o esquema em `app/dados/esquema.sql`. O ficheiro de execução `app/dados/pedal_aberto.db` é uma base de dados SQLite local, criada por `npm run db:reset`, e nunca é commitado.
 - O relatório final fica em `relatorio/relatorio.pdf`; as fontes e evidências ficam em `relatorio/`.
 
 ## 3. Regras do GitHub
@@ -103,17 +104,20 @@ npx @mermaid-js/mermaid-cli@12 -i vetorizado/diagrama_classes.mmd -o diagrama_cl
 
 ## 5. Aplicação e stack
 
-- Stack: Next.js com App Router, React, TypeScript em modo `strict`, Node.js e npm. Sem base de dados externa: persistência local em JSON.
+- Stack: Next.js com App Router, React, TypeScript em modo `strict`, Node.js e npm. Base de dados relacional SQLite, acedida com `better-sqlite3`; o ficheiro local é `app/dados/pedal_aberto.db`. Sem servidor de base de dados externo e sem ORM.
 - Gestor de pacotes: `npm`. Não usar `pnpm`, `yarn` ou `bun` sem indicação do líder. Commitar `package-lock.json`; nunca `node_modules`.
+- Dependências base aprovadas: `next`, `react`, `react-dom`, `typescript`, `eslint`, `vitest` e `better-sqlite3`. Qualquer outra precisa de aprovação do líder.
 - Sem bibliotecas de UI nem Tailwind: CSS Modules por componente e variáveis CSS globais em `src/app/globals.css`.
 - Autenticação real está fora do âmbito. A aplicação usa seleção de perfil de teste no ecrã inicial: Rececionista, Mecânico ou Cliente. Não inventar passwords, cookies de sessão nem integrações externas.
-- Alteração 11 (reabrir pedido cancelado): fica na análise e nos modelos; não implementar na primeira versão da aplicação sem indicação do líder.
+- O âmbito da primeira versão é o âmbito da versão entregue: implementar por inteiro o que entra no âmbito, com base de dados, validações e testes. Não deixar partes para uma segunda versão nem stubs.
+- Alteração 11 (reabrir pedido cancelado): fica na análise e nos modelos; não faz parte da aplicação entregue, salvo indicação do líder.
 - Pagamentos e notificações estão fora do âmbito. Não acrescentar funcionalidades que não estejam nos requisitos.
 
 Comandos da aplicação, executados dentro de `app/`:
 
 ```bash
 npm install
+npm run db:reset  # cria/recria app/dados/pedal_aberto.db com esquema e dados iniciais
 npm run dev       # http://localhost:3000
 npm run lint
 npm run test      # Vitest, uma execução
@@ -121,7 +125,7 @@ npm run build
 ```
 
 - Todos os scripts têm de existir em `app/package.json`; a base é criada pelo líder com estes comandos.
-- Antes de abrir PR: `npm run lint`, `npm run test` e `npm run build` têm de passar.
+- Antes de abrir PR: `npm run lint`, `npm run test` e `npm run build` têm de passar. Se o PR alterar o esquema ou os dados iniciais, `npm run db:reset` também tem de funcionar numa base limpa.
 
 ## 6. Estilo de código
 
@@ -175,10 +179,14 @@ npm run build
 
 ### Dados
 
-- `app/dados/inicial.json` contém dados fictícios versionados: funcionários, clientes, bicicletas e pedidos de exemplo. Sem dados pessoais reais.
-- `app/dados/estado.json` é a cópia de trabalho criada no arranque a partir de `inicial.json` se não existir. Nunca commitar.
-- Registos de progresso são imutáveis: uma atualização acrescenta um novo registo ao histórico do pedido.
-- Os dados seguem os campos do diagrama de classes (`codigo`, `dataEntrada`, `descricaoAvaria`, `estado`, datas opcionais, etc.). Alterar o formato exige atualizar modelos, relatório e testes.
+- Base de dados relacional SQLite, acedida com `better-sqlite3`. O ficheiro de execução é `app/dados/pedal_aberto.db`; é criado por `npm run db:reset` e nunca é commitado.
+- `app/dados/esquema.sql` define as tabelas `funcionarios`, `clientes`, `bicicletas`, `pedidos` e `registos_progresso`, chaves estrangeiras, `NOT NULL`, `CHECK` para estados e papéis, e índices. Ativar `PRAGMA foreign_keys = ON` em cada ligação.
+- Integridade obrigatória no esquema: índice único parcial que impede mais de um pedido em aberto por bicicleta (`CREATE UNIQUE INDEX ... ON pedidos (bicicleta_id) WHERE estado NOT IN ('ENTREGUE', 'CANCELADO')`), `codigo` único, IDs `TEXT` e datas em texto ISO 8601.
+- `app/dados/dados_iniciais.sql` contém dados fictícios versionados: funcionários, clientes, bicicletas e pedidos de exemplo. Sem dados pessoais reais.
+- Toda a operação que muda estado corre numa transação: ler o estado atual, validar a regra e atualizar. A interface nunca é a única barreira de validação.
+- Registos de progresso são imutáveis: um `INSERT` por atualização; nunca `UPDATE` nem `DELETE`.
+- Os campos seguem o diagrama de classes (`codigo`, `dataEntrada`, `descricaoAvaria`, `estado`, datas opcionais, etc.). Alterar o esquema exige atualizar modelos, relatório, dados iniciais e testes.
+- JSON é aceite no corpo e nas respostas da API, nunca como armazenamento de dados.
 
 ### API
 
@@ -192,15 +200,15 @@ npm run build
 
 - Testes automatizados com Vitest, em `app/tests/`, executados com `npm test`. Testes determinísticos, sem rede e sem partilhar estado entre si; cada teste cria ou reinicia os seus dados.
 - Seis cenários obrigatórios: registo válido; registo duplicado para a mesma bicicleta com pedido em aberto; início de reparação; conclusão de reparação; entrega válida; recusa de entrega prematura. Cobrir também cancelamento, código inválido e operação em estado errado.
-- Os testes de domínio não dependem de `estado.json` real; usar objetos ou cópias de dados de teste.
+- Os testes de domínio, repositório e API usam SQLite em memória (`:memory:`), com `app/dados/esquema.sql` aplicado no início de cada teste e dados de teste próprios; não usam `pedal_aberto.db` real.
 - Testes manuais e evidências (condição inicial, ação, resultado esperado, resultado observado e capturas) ficam em `relatorio/testes.md` e `relatorio/evidencias/`.
-- A aplicação tem de ser executável seguindo apenas `app/README.md`: pré-requisitos, `npm install`, `npm run dev`, perfis de teste, dados fictícios e como repor os dados.
+- A aplicação tem de ser executável seguindo apenas `app/README.md`: pré-requisitos, `npm install`, `npm run db:reset`, `npm run dev`, perfis de teste, dados fictícios e como repor os dados.
 - Qualquer alteração de comportamento atualiza testes, README, requisitos e diagramas afetados.
 
 ## 9. Segurança
 
 - Todos os dados são fictícios. Proibido usar dados pessoais reais, credenciais reais ou serviços externos.
 - Nunca commitar `.env`, chaves, tokens ou passwords. Não há segredos no código.
-- Não usar `dangerouslySetInnerHTML`; deixar o React escapar o texto. Não concatenar HTML nem SQL (não há SQL neste projeto).
+- Não usar `dangerouslySetInnerHTML`; deixar o React escapar o texto. Nunca concatenar valores em SQL: usar consultas preparadas (`prepare` e parâmetros).
 - Não registar payloads completos nem dados pessoais em logs; mensagens de erro não expõem caminhos internos nem stack traces.
 - Não acrescentar dependências sem aprovação do líder. Não executar `npm install` global sem necessidade.
