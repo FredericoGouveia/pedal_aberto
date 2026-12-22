@@ -14,12 +14,12 @@ Diagramas do Pedal Aberto em Mermaid. Cada pasta tem o fonte editável em `vetor
 Atores: Rececionista, Mecânico e Cliente. A fronteira do sistema contém os casos de uso; os atores ficam fora.
 
 - **«include» Registar pedido -> Verificar pedido em aberto da bicicleta**: o registo só avança se a bicicleta não tiver outro pedido em aberto. É comportamento obrigatório.
-- **«include» Confirmar entrega -> Verificar estado do pedido**: a entrega exige que o pedido esteja Pronto para entrega.
+- **«include» Entregar bicicleta -> Verificar estado do pedido**: a entrega exige que o pedido esteja Pronto para entrega.
 - **«include» Cancelar pedido -> Verificar estado do pedido**: só se pode cancelar antes de iniciar a reparação.
 - **«include» Iniciar reparação -> Verificar estado do pedido**: a reparação só começa se o pedido estiver Recebido e tiver mecânico atribuído.
 - **«include» Concluir reparação -> Verificar estado do pedido**: a conclusão só é válida a partir de Em reparação.
 - **«extend» Registar bicicleta -> Registar pedido**: a bicicleta só é criada no registo quando ainda não existe; se já existir, o registo usa a bicicleta existente.
-- **«extend» Atribuir pedido a mecânico -> Registar pedido**: a atribuição é opcional no momento do registo, porque um pedido pode não ter mecânico responsável.
+- `Atribuir pedido a mecânico` é um caso de uso base do Rececionista: o enunciado dá a atribuição como uma ação própria, que pode acontecer depois do registo. `Entregar bicicleta` também é um caso base do Rececionista, com o mesmo nome do caso de uso detalhado no enunciado.
 - Não foi usada generalização: os três atores têm responsabilidades distintas e nenhum caso de uso é uma especialização de outro.
 
 ## Diagrama de Classes
@@ -29,6 +29,8 @@ Atores: Rececionista, Mecânico e Cliente. A fronteira do sistema contém os cas
 - **Bicicleta "1" -- "0..*" PedidoReparacao (refere-se)**: cada pedido refere-se a uma única bicicleta; uma bicicleta pode ter vários pedidos ao longo do tempo. A regra "só um pedido em aberto" fica na nota da classe e em `temPedidoEmAberto()`.
 - **Mecanico "0..1" -- "0..*" PedidoReparacao (responsável)**: cada pedido pode ter zero ou um mecânico responsável; um mecânico pode ter vários pedidos.
 - **Rececionista "1" -- "0..*" PedidoReparacao (regista)**: cada pedido é registado por um rececionista; um rececionista pode registar vários pedidos.
+- **Rececionista** tem `registarBicicleta(...)` para o caso de uso `Registar bicicleta` e `registarPedido(...)` para o registo do pedido.
+- **Cliente** tem `consultarPedido(codigoPedido)` para obter o pedido completo (estado, avaria e progresso) e `consultarEstado(codigoPedido)` para obter apenas o estado.
 - **PedidoReparacao "1" *-- "0..*" RegistoProgresso (histórico)**: composição; o histórico de progresso pertence ao pedido e não existe sem ele.
 - **Mecanico "1" -- "0..*" RegistoProgresso (atualiza)**: cada registo de progresso é criado por um mecânico; um mecânico pode criar vários.
 - **PedidoReparacao --> EstadoPedido**: o estado do pedido é uma enumeração com os cinco estados do enunciado.

@@ -9,6 +9,7 @@ classDiagram
 
     class Rececionista {
         +registarPedido(bicicleta : Bicicleta, descricaoAvaria : Texto) PedidoReparacao
+        +registarBicicleta(cliente : Cliente, marca : Texto, modelo : Texto, numeroSerie : Texto) Bicicleta
         +atribuirPedido(pedido : PedidoReparacao, mecanico : Mecanico) Booleano
         +confirmarEntrega(pedido : PedidoReparacao) Booleano
         +cancelarPedido(pedido : PedidoReparacao) Booleano
@@ -25,6 +26,7 @@ classDiagram
         -nome : Texto
         -telefone : Texto
         -email : Texto
+        +consultarPedido(codigoPedido : Texto) PedidoReparacao
         +consultarEstado(codigoPedido : Texto) EstadoPedido
     }
 
@@ -45,6 +47,7 @@ classDiagram
         -dataInicioReparacao : Data [0..1]
         -dataConclusao : Data [0..1]
         -dataEntrega : Data [0..1]
+        -dataCancelamento : Data [0..1]
         +atribuirMecanico(mecanico : Mecanico) Booleano
         +iniciarReparacao() Booleano
         +atualizarProgresso(descricao : Texto) RegistoProgresso
