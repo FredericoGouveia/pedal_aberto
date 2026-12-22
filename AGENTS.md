@@ -6,6 +6,7 @@ Regras técnicas do repositório do trabalho prático de ADS (Pedal Aberto, gest
 
 - Pastas e ficheiros em minúsculas, sem espaços, sem acentos e sem caracteres especiais.
 - Separador único: `_` (snake_case). Exemplos: `diagrama_classes`, `pedal_aberto.pdf`, `casos_uso.md`.
+- Exceções: ficheiros convencionais `README.md`, `AGENTS.md`, `.github/CODEOWNERS` e `.gitkeep`.
 - Proibido em nomes: espaços, `-`, acentos (`ç`, `ã`, `é`, ...), parênteses e símbolos.
 - Código-fonte segue a convenção da linguagem ou ferramenta (por exemplo, componentes React em PascalCase dentro de `app/`). Pastas, documentação, assets e diagramas seguem sempre a regra acima.
 - Um nome descreve o conteúdo, não a data nem a pessoa: `requisitos.md`, não `requisitos_v2_final.md`.
@@ -75,10 +76,11 @@ diagrama_classes/
 
 ```bash
 cd diagramas/diagrama_classes
-mmdc -i vetorizado/diagrama_classes.mmd -o diagrama_classes.pdf
-mmdc -i vetorizado/diagrama_classes.mmd -o diagrama_classes.png -s 3 -b white
+mmdc -i vetorizado/diagrama_classes.mmd -o diagrama_classes.pdf -f -w 2400
+mmdc -i vetorizado/diagrama_classes.mmd -o diagrama_classes.png -w 3000 -s 2 -b white
 ```
 
 - Se o `mmdc` não estiver instalado: `npm install -g @mermaid-js/mermaid-cli` (ou usar `npx @mermaid-js/mermaid-cli`).
+- Se o Chromium do sistema não for encontrado, criar um `puppeteer-config.json` com `executablePath` a apontar para o Chromium e passar `-p puppeteer-config.json`.
 - Validar a sintaxe e abrir o PDF e o PNG antes de pedir revisão; um diagrama que não renderiza não entra.
 - O nome dos ficheiros identifica o diagrama, não a versão nem a data.

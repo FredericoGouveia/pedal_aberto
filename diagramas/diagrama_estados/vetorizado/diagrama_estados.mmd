@@ -1,0 +1,24 @@
+stateDiagram-v2
+    direction LR
+
+    state "Recebido" as Recebido
+    state "Em reparação" as EmReparacao
+    state "Pronto para entrega" as ProntoParaEntrega
+    state "Entregue" as Entregue
+    state "Cancelado" as Cancelado
+
+    [*] --> Recebido
+    Recebido --> EmReparacao : iniciar reparação [mecânico atribuído]
+    Recebido --> Cancelado : cancelar [antes de iniciar a reparação]
+    EmReparacao --> ProntoParaEntrega : concluir reparação
+    ProntoParaEntrega --> Entregue : confirmar entrega [estado = Pronto para entrega]
+    Entregue --> [*]
+    Cancelado --> [*]
+
+    note right of Cancelado
+        Só se pode cancelar antes
+        de iniciar a reparação.
+    end note
+    note right of ProntoParaEntrega
+        A entrega exige este estado.
+    end note
