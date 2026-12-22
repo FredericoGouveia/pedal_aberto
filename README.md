@@ -17,13 +17,12 @@ JavaScript/TypeScript, React e Next.js (Node.js no backend).
 
 ## Conteúdo do repositório
 
-- `trabalho_pratico_ads_pedal_aberto.pdf`: enunciado original.
-- `notas.md`: ficha do trabalho, enunciado integral e decisões do grupo.
-- `pedal_aberto.docx` e `pedal_aberto.pdf`: notas iniciais do SHLEMKO.
 - `diagramas/`: diagramas UML em Mermaid, um por pasta, com fonte, PDF e PNG.
 - `AGENTS.md`: regras técnicas de nomenclatura, GitHub e diagramas.
 - `app/`: aplicação (a criar).
 - `relatorio/`: relatório (a criar).
+
+Os documentos locais do grupo (enunciado, notas e ficheiros de apoio) ficam apenas na máquina local e estão no `.gitignore`.
 
 ## Como contribuir
 

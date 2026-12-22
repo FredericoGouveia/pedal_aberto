@@ -19,19 +19,16 @@ Regras técnicas do repositório do trabalho prático de ADS (Pedal Aberto, gest
 ├── README.md
 ├── .github/CODEOWNERS
 ├── .gitignore
-├── notas.md
-├── pedal_aberto.docx
-├── pedal_aberto.pdf
-├── trabalho_pratico_ads_pedal_aberto.pdf
 ├── diagramas/
 │   ├── diagrama_casos_uso/
 │   ├── diagrama_classes/
 │   ├── diagrama_sequencia/
-│   ├── diagrama_estados/
-│   └── diagrama_atividades/
+│   └── diagrama_estados/
 ├── app/              # aplicação Next.js (a criar)
 └── relatorio/        # relatório (a criar)
 ```
+
+Os documentos locais do grupo (notas, docx e PDFs de apoio) ficam fora do Git, listados no `.gitignore`.
 
 ## 3. Regras do GitHub
 
@@ -51,12 +48,12 @@ Regras técnicas do repositório do trabalho prático de ADS (Pedal Aberto, gest
 ## 4. Diagramas
 
 - Todos os diagramas são escritos em Mermaid (`.mmd`). Nada de imagens feitas à mão nem capturas de ecrã.
+- Usar sempre os nomes técnicos dos diagramas tal como são dados na UC: Diagrama de Casos de Uso, Diagrama de Classes, Diagrama de Sequência e Diagrama de Estados. Não criar outros tipos de diagrama sem o líder pedir.
 - Cada diagrama tem a sua própria pasta dentro de `diagramas/`, com o nome `diagrama_<tipo>`:
   - `diagramas/diagrama_casos_uso/`
   - `diagramas/diagrama_classes/`
   - `diagramas/diagrama_sequencia/`
   - `diagramas/diagrama_estados/`
-  - `diagramas/diagrama_atividades/`
 - Dentro de cada pasta, os ficheiros têm o nome da pasta:
   - `vetorizado/<nome>.mmd`: fonte Mermaid editável (o vetor).
   - `<nome>.pdf`: versão PDF para o relatório.
@@ -83,4 +80,5 @@ mmdc -i vetorizado/diagrama_classes.mmd -o diagrama_classes.png -w 3000 -s 2 -b 
 - Se o `mmdc` não estiver instalado: `npm install -g @mermaid-js/mermaid-cli` (ou usar `npx @mermaid-js/mermaid-cli`).
 - Se o Chromium do sistema não for encontrado, criar um `puppeteer-config.json` com `executablePath` a apontar para o Chromium e passar `-p puppeteer-config.json`.
 - Validar a sintaxe e abrir o PDF e o PNG antes de pedir revisão; um diagrama que não renderiza não entra.
+- Usar a notação da UC: `«include»` e `«extend»` nos casos de uso, visibilidade `+` e `-`, multiplicidades entre aspas, tipos em português (`Texto`, `Data`, `Booleano`), guardas entre `[ ]` e efeitos depois de `/` nos estados e na sequência.
 - O nome dos ficheiros identifica o diagrama, não a versão nem a data.
