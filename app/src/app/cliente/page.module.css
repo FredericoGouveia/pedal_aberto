@@ -1,0 +1,164 @@
+.secao {
+  display: flex;
+  flex-direction: column;
+  max-width: 52rem;
+}
+
+.etiqueta {
+  color: var(--cor-primaria);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-bottom: var(--espaco-s);
+  text-transform: uppercase;
+}
+
+.descricao {
+  color: var(--cor-texto-suave);
+  margin-bottom: var(--espaco-l);
+}
+
+.formulario {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-s);
+  margin-bottom: var(--espaco-l);
+}
+
+.campo {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  gap: var(--espaco-xs);
+}
+
+.rotulo {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.entrada {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-s);
+  color: var(--cor-texto);
+  font-family: var(--fonte-monoespaco);
+  padding: 0.6rem 0.75rem;
+}
+
+.botao {
+  background: var(--cor-primaria);
+  border: 0;
+  border-radius: var(--raio-s);
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.62rem 1.1rem;
+}
+
+.botao:hover {
+  background: var(--cor-primaria-escura);
+}
+
+.mensagem {
+  background: var(--cor-perigo-clara);
+  border: 1px solid rgb(157 55 40 / 25%);
+  border-radius: var(--raio-s);
+  color: var(--cor-perigo);
+  padding: var(--espaco-m);
+}
+
+.cartao {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-m);
+  box-shadow: var(--sombra-cartao);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-m);
+  padding: var(--espaco-l);
+}
+
+.cabecalhoCartao {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-m);
+  justify-content: space-between;
+}
+
+.tituloCartao {
+  font-size: 1.3rem;
+  margin: 0;
+}
+
+.codigo {
+  font-family: var(--fonte-monoespaco);
+}
+
+.estado {
+  background: var(--cor-primaria-clara);
+  border-radius: var(--raio-g);
+  color: var(--cor-primaria-escura);
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.2rem 0.7rem;
+  white-space: nowrap;
+}
+
+.detalhes {
+  display: grid;
+  gap: var(--espaco-m);
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  margin: 0;
+}
+
+.termo {
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.valor {
+  font-weight: 600;
+  margin: 0.1rem 0 0;
+}
+
+.valorLargo {
+  grid-column: 1 / -1;
+}
+
+.subtitulo {
+  font-size: 1.05rem;
+  margin: var(--espaco-s) 0 0;
+}
+
+.historico {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-s);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.registo {
+  border-left: 3px solid var(--cor-primaria);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-left: var(--espaco-m);
+}
+
+.registoData {
+  color: var(--cor-texto-suave);
+  font-size: 0.8rem;
+}
+
+.semRegistos {
+  color: var(--cor-texto-suave);
+  margin: 0;
+}

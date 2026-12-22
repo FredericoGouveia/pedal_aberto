@@ -1,0 +1,60 @@
+.corpo {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.cabecalho {
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.conteudoCabecalho {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-m);
+  justify-content: space-between;
+  margin: 0 auto;
+  max-width: var(--largura-conteudo);
+  padding: var(--espaco-m) var(--espaco-l);
+}
+
+.marca {
+  color: var(--cor-texto);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.navegacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-m);
+}
+
+.navegacao a {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.navegacao a:hover {
+  text-decoration: underline;
+}
+
+.conteudo {
+  flex: 1;
+  margin: 0 auto;
+  max-width: var(--largura-conteudo);
+  padding: var(--espaco-xl) var(--espaco-l);
+  width: 100%;
+}
+
+.rodape {
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+  padding: var(--espaco-l);
+  text-align: center;
+}
