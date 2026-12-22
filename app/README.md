@@ -17,31 +17,19 @@ npm run db:reset
 npm run dev
 ```
 
-Abrir http://localhost:3000.
+O servidor fica disponível em http://localhost:3000. Nesta base estão implementadas a API e a estrutura inicial da aplicação; os ecrãs de receção, mecânico e cliente são acrescentados na tarefa de ecrãs.
 
 `npm run db:reset` cria (ou recria) o ficheiro `dados/pedal_aberto.db` a partir de `dados/esquema.sql` e `dados/dados_iniciais.sql`. O ficheiro da base de dados é local e nunca é commitado.
 
 ## Perfis de teste
 
-Não há autenticação real. O ecrã inicial permite escolher um dos três perfis:
+Não há autenticação real. A aplicação usa três perfis de teste no ecrã inicial:
 
-- **Rececionista:** lista os pedidos registados em `/recepcao`. Os dados iniciais incluem a rececionista Rita Marques (`FU-0001`).
-- **Mecânico:** permite escolher entre Miguel Antunes (`FU-0002`) e Sara Pinto (`FU-0003`) e lista os pedidos atribuídos em `/mecanico`.
-- **Cliente:** consulta o estado e o progresso da reparação pelo código do pedido em `/cliente`.
+- **Rececionista:** regista clientes, bicicletas e pedidos, atribui mecânicos, consulta pedidos, cancela e confirma entregas.
+- **Mecânico:** consulta os pedidos que lhe foram atribuídos e atualiza o início, o progresso e a conclusão da reparação.
+- **Cliente:** consulta o estado e o progresso da reparação com o código do pedido.
 
-Códigos de exemplo dos dados iniciais:
-
-| Código | Estado |
-|---|---|
-| `PA-2026-0001` | Entregue |
-| `PA-2026-0002` | Em reparação |
-| `PA-2026-0003` | Pronto para entrega |
-| `PA-2026-0004` | Recebido |
-| `PA-2026-0005` | Cancelado |
-
-Todos os dados são fictícios. Para repor o estado inicial basta correr `npm run db:reset`.
-
-Este é o ecrã inicial da aplicação: a receção lista pedidos, o mecânico lista os pedidos atribuídos e o cliente consulta pelo código. O registo de clientes, bicicletas e pedidos e as operações de atribuição, início, progresso, conclusão, entrega e cancelamento estão disponíveis na API abaixo.
+Os dados iniciais de exemplo incluem a rececionista Rita Marques (`FU-0001`), o mecânico Miguel Antunes (`FU-0002`) e o pedido `PA-2026-0001` no estado Em reparação. Todos os dados são fictícios. Para repor o estado inicial basta correr `npm run db:reset`.
 
 ## Scripts
 
@@ -51,7 +39,7 @@ Este é o ecrã inicial da aplicação: a receção lista pedidos, o mecânico l
 | `npm run build` | Gera a versão de produção |
 | `npm run start` | Serve a versão de produção |
 | `npm run lint` | Corre o ESLint |
-| `npm run test` | Corre os testes Vitest com SQLite em memória |
+| `npm run test` | Corre os testes Vitest (SQLite em memória) |
 | `npm run db:reset` | Apaga e recria `dados/pedal_aberto.db` com o esquema e os dados iniciais |
 
 ## API
@@ -114,4 +102,4 @@ app/
 npm run test
 ```
 
-Os testes usam bases SQLite em memória (`:memory:`) com o esquema de `dados/esquema.sql` e dados próprios; não tocam em `dados/pedal_aberto.db`. Cobrem os seis cenários obrigatórios do enunciado (registo válido, registo duplicado, início, conclusão, entrega válida e recusa de entrega prematura) e ainda cancelamento, código inválido, operações em estado errado e validação de entrada.
+Os testes automáticos ficam em `app/tests/` e usam SQLite em memória (`:memory:`), com o esquema de `dados/esquema.sql` e dados próprios; não tocam em `dados/pedal_aberto.db`. O Vitest está configurado com `passWithNoTests` para a base poder passar antes de os testes serem adicionados.
