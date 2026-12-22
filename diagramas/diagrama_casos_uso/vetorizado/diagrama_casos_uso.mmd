@@ -1,6 +1,6 @@
 usecase-beta
 accTitle: Casos de uso do sistema Pedal Aberto
-accDescr: Atores e casos de uso do sistema de gestão de reparações de bicicletas.
+accDescr: Os três atores e os casos de uso do sistema de gestão de reparações de bicicletas, incluindo as relações include, extend e as regras de negócio.
 
 direction LR
 
@@ -9,41 +9,70 @@ actor Mecanico("Mecânico")
 actor Cliente
 
 systemBoundary "Sistema Pedal Aberto"
+  RCli("Registar cliente")
+  RBi("Registar bicicleta")
   RP("Registar pedido")
-  RB("Registar bicicleta")
+  EC("Emitir código do pedido")
+  VPO("Verificar pedido em aberto da bicicleta")
+  VEP("Verificar estado do pedido")
+  VAP("Verificar atribuição do pedido")
   AM("Atribuir pedido a mecânico")
   CP("Consultar pedidos")
   CH("Consultar histórico de pedidos")
-  EB("Entregar bicicleta")
   CA("Cancelar pedido")
-  CMA("Consultar pedidos atribuídos")
+  EB("Entregar bicicleta")
+  RPC("Reabrir pedido cancelado")
+  CPA("Consultar pedidos atribuídos")
   IR("Iniciar reparação")
   AP("Atualizar progresso da reparação")
   CR("Concluir reparação")
+  SR("Solicitar reparação")
   CEP("Consultar estado do pedido")
-  VPA("Verificar pedido em aberto da bicicleta")
-  VEP("Verificar estado do pedido")
+  CPR("Consultar progresso da reparação")
 end
 
+Rececionista --> RCli
+Rececionista --> RBi
 Rececionista --> RP
 Rececionista --> AM
 Rececionista --> CP
 Rececionista --> CH
-Rececionista --> EB
 Rececionista --> CA
-Mecanico --> CMA
+Rececionista --> EB
+Rececionista --> RPC
+Mecanico --> CPA
 Mecanico --> IR
 Mecanico --> AP
 Mecanico --> CR
+Cliente --> SR
 Cliente --> CEP
+Cliente --> CPR
+Cliente --> EB
 
-RP ..> : include VPA
-EB ..> : include VEP
+SR ..> : include RP
+RP ..> : include VPO
+RP ..> : include EC
+RBi ..> : extend RP
+RCli ..> : extend RBi
 CA ..> : include VEP
+EB ..> : include VEP
+RPC ..> : include VEP
+RPC ..> : include VPO
+AM ..> : include VEP
 IR ..> : include VEP
+IR ..> : include VAP
 AP ..> : include VEP
+AP ..> : include VAP
 CR ..> : include VEP
-RB ..> : extend RP
+CR ..> : include VAP
+CPR ..> : extend CEP
 
-note for RP "Uma bicicleta só pode ter um pedido em aberto"
-note for EB "Só pode ser entregue no estado Pronto para entrega"
+note for RP "Uma bicicleta só pode ter um pedido em aberto: o sistema recusa o registo se já existir um pedido não Entregue nem Cancelado."
+note for EB "A entrega só é aceite no estado Pronto para entrega; o cliente recebe a bicicleta."
+note for CA "Só é possível cancelar antes de iniciar a reparação (pedido no estado Recebido)."
+note for SR "O cliente pede a reparação no balcão; o rececionista executa o registo no sistema."
+note for RPC "Alteração pedida pela oficina: reabrir apenas se a bicicleta não tiver outro pedido em aberto."
+note for CEP "O cliente consulta com o código do pedido; pode estender para ver o progresso da reparação."
+note for RCli "O registo do cliente só acontece quando o cliente ainda não existe."
+note for RBi "O registo da bicicleta só acontece quando a bicicleta ainda não está registada."
+note for AM "Só se atribui um mecânico a um pedido em aberto."

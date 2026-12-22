@@ -1,7 +1,7 @@
 sequenceDiagram
     autonumber
     accTitle: Sequência de Entregar bicicleta
-    accDescr: O Rececionista confirma a entrega de um pedido no ecrã; o pedido valida o estado antes de aceitar.
+    accDescr: O Rececionista confirma a entrega de um pedido no ecrã. O ecrã consulta o RegistoPedidos, o pedido valida o estado e, se estiver Pronto para entrega, regista a data e a entrega. Nos restantes casos recusa e mantém o estado.
 
     actor R as Rececionista
     participant E as ecrã: Entrega
@@ -9,21 +9,36 @@ sequenceDiagram
     participant P as pedido: PedidoReparacao
     actor C as Cliente
 
-    R->>E: indicarCodigo(codigoPedido)
-    E->>G: obterPedido(codigoPedido)
-    alt [pedido não encontrado]
-        G-->>E: null
-        E-->>R: erro (código de pedido inválido)
-    else [pedido encontrado]
+    R->>E: indicarCódigo(codigoPedido)
+    activate E
+    alt código vazio
+        E-->>R: aviso("Indique o código do pedido")
+    else código preenchido
+        E->>G: obterPedido(codigoPedido)
+        activate G
         G-->>E: pedido
-        E->>P: confirmarEntrega()
-        alt [estado = Pronto para entrega]
-            P-->>E: aceite
-            E-->>R: confirmação (estado = Entregue)
-            R->>C: entregarBicicleta()
-        else [estado ≠ Pronto para entrega]
-            P-->>E: recusado
-            E-->>R: aviso (pedido não está pronto)
+        deactivate G
+        alt pedido = null
+            E-->>R: erro("Código de pedido inválido")
+        else pedido encontrado
+            E->>P: confirmarEntrega()
+            activate P
+            alt estado = Pronto para entrega
+                P->>P: registarDataEntrega()
+                P-->>E: aceite
+                E->>G: guardar(pedido)
+                activate G
+                G-->>E: guardado
+                deactivate G
+                E-->>R: confirmação (estado = Entregue)
+                R->>C: entregarBicicleta(bicicleta)
+                C-->>R: receção confirmada
+            else estado ≠ Pronto para entrega
+                P-->>E: recusado (estado atual)
+                E-->>R: aviso("O pedido não está pronto para entrega")
+            end
+            deactivate P
         end
     end
-    note over P: A entrega só é aceite se o estado for Pronto para entrega.
+    deactivate E
+    note over G,P: A entrega só é aceite se o estado for Pronto para entrega. Nos restantes estados o pedido não muda.

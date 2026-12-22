@@ -1,5 +1,7 @@
 stateDiagram-v2
-    direction LR
+    direction TB
+    accTitle: Estados do PedidoReparacao
+    accDescr: Ciclo de vida de um pedido de reparação, com as transições válidas, guardas e efeitos, incluindo a reabertura de um pedido cancelado.
 
     state "Recebido" as Recebido
     state "Em reparação" as EmReparacao
@@ -8,23 +10,26 @@ stateDiagram-v2
     state "Cancelado" as Cancelado
 
     Recebido : Aguarda atribuição de mecânico e início da reparação
-    EmReparacao : Reparação em curso; aceita atualizações de progresso
-    ProntoParaEntrega : Aguarda confirmação de entrega
-    Entregue : Bicicleta entregue ao cliente
-    Cancelado : Pedido cancelado antes de iniciar a reparação
+    EmReparacao : Reparação em curso, aceita atualizações de progresso
+    ProntoParaEntrega : Reparação concluída, aguarda confirmação de entrega
+    Entregue : Bicicleta entregue ao cliente, estado final
+    Cancelado : Pedido cancelado antes de iniciar a reparação, pode ser reaberto
 
     [*] --> Recebido
     Recebido --> EmReparacao : iniciarReparacao [mecanicoAtribuido] / registarInicio()
     Recebido --> Cancelado : cancelar [estado = Recebido] / registarCancelamento()
     EmReparacao --> EmReparacao : atualizarProgresso [descricao != ""] / adicionarRegistoProgresso(descricao)
-    EmReparacao --> ProntoParaEntrega : concluirReparacao / registarConclusao()
+    EmReparacao --> ProntoParaEntrega : concluirReparacao [estado = Em reparação] / registarConclusao()
     ProntoParaEntrega --> Entregue : confirmarEntrega [estado = Pronto para entrega] / registarDataEntrega()
+    Cancelado --> Recebido : reabrir [bicicleta sem outro pedido em aberto] / registarReabertura()
     Entregue --> [*]
-    Cancelado --> [*]
 
     note right of Cancelado
         Só se pode cancelar antes
         de iniciar a reparação.
+        Reabertura (alteração pedida):
+        a bicicleta não pode ter
+        outro pedido em aberto.
     end note
     note right of ProntoParaEntrega
         A entrega exige este estado.
@@ -32,4 +37,9 @@ stateDiagram-v2
     note left of EmReparacao
         Atualizações de progresso
         não mudam de estado.
+    end note
+    note left of Recebido
+        Cancelar só aqui.
+        Iniciar exige mecânico
+        atribuído.
     end note
