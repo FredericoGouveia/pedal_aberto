@@ -7,11 +7,17 @@ stateDiagram-v2
     state "Entregue" as Entregue
     state "Cancelado" as Cancelado
 
+    Recebido : Aguarda atribuição de mecânico e início da reparação
+    EmReparacao : Reparação em curso; aceita atualizações de progresso
+    ProntoParaEntrega : Aguarda confirmação de entrega
+    Entregue : Bicicleta entregue ao cliente
+    Cancelado : Pedido cancelado antes de iniciar a reparação
+
     [*] --> Recebido
-    Recebido --> EmReparacao : iniciarReparacao [mecanicoAtribuido] / registarInicioReparacao()
+    Recebido --> EmReparacao : iniciarReparacao [mecanicoAtribuido] / registarInicio()
     Recebido --> Cancelado : cancelar [estado = Recebido] / registarCancelamento()
-    EmReparacao --> EmReparacao : atualizarProgresso [descricao != ""] / adicionarRegistoProgresso()
-    EmReparacao --> ProntoParaEntrega : concluirReparacao / registarConclusaoReparacao()
+    EmReparacao --> EmReparacao : atualizarProgresso [descricao != ""] / adicionarRegistoProgresso(descricao)
+    EmReparacao --> ProntoParaEntrega : concluirReparacao / registarConclusao()
     ProntoParaEntrega --> Entregue : confirmarEntrega [estado = Pronto para entrega] / registarDataEntrega()
     Entregue --> [*]
     Cancelado --> [*]
@@ -22,4 +28,8 @@ stateDiagram-v2
     end note
     note right of ProntoParaEntrega
         A entrega exige este estado.
+    end note
+    note left of EmReparacao
+        Atualizações de progresso
+        não mudam de estado.
     end note

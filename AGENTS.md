@@ -69,16 +69,16 @@ diagrama_classes/
 ```
 
 - Sempre que o `.mmd` muda, regenerar o PDF e o PNG na mesma alteração. Os três ficheiros têm de estar sempre sincronizados.
-- Renderizar com o Mermaid CLI (`mmdc`):
+- Renderizar com o Mermaid CLI (`mmdc`) 12 ou superior (o `usecase-beta` do diagrama de casos de uso só existe a partir do Mermaid 12):
 
 ```bash
 cd diagramas/diagrama_classes
-mmdc -i vetorizado/diagrama_classes.mmd -o diagrama_classes.pdf -f -w 2400
-mmdc -i vetorizado/diagrama_classes.mmd -o diagrama_classes.png -w 3000 -s 2 -b white
+npx @mermaid-js/mermaid-cli@12 -i vetorizado/diagrama_classes.mmd -o diagrama_classes.pdf --size 2400
+npx @mermaid-js/mermaid-cli@12 -i vetorizado/diagrama_classes.mmd -o diagrama_classes.png --size 2400 -s 2 -b white
 ```
 
-- Se o `mmdc` não estiver instalado: `npm install -g @mermaid-js/mermaid-cli` (ou usar `npx @mermaid-js/mermaid-cli`).
+- Se o `mmdc` não estiver instalado: `npm install -g @mermaid-js/mermaid-cli@12` (ou usar `npx @mermaid-js/mermaid-cli@12`). O CLI 12 usa `--size`, não `-w`.
 - Se o Chromium do sistema não for encontrado, criar um `puppeteer-config.json` com `executablePath` a apontar para o Chromium e passar `-p puppeteer-config.json`.
 - Validar a sintaxe e abrir o PDF e o PNG antes de pedir revisão; um diagrama que não renderiza não entra.
-- Usar a notação da UC: `«include»` e `«extend»` nos casos de uso, visibilidade `+` e `-`, multiplicidades entre aspas, tipos em português (`Texto`, `Data`, `Booleano`), guardas entre `[ ]` e efeitos depois de `/` nos estados e na sequência.
+- Usar a notação da UC: no diagrama de casos de uso, `usecase-beta` com `actor`, `systemBoundary`, `..> : include` e `..> : extend` (elipses e atores UML); nos restantes, visibilidade `+` e `-`, multiplicidades entre aspas, tipos em português (`Texto`, `Data`, `Booleano`), guardas entre `[ ]` e efeitos depois de `/` nos estados e na sequência.
 - O nome dos ficheiros identifica o diagrama, não a versão nem a data.

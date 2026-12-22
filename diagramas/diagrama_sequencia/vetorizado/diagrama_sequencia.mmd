@@ -1,18 +1,29 @@
 sequenceDiagram
     autonumber
+    accTitle: Sequência de Entregar bicicleta
+    accDescr: O Rececionista confirma a entrega de um pedido no ecrã; o pedido valida o estado antes de aceitar.
+
     actor R as Rececionista
     participant E as ecrã: Entrega
+    participant G as registo: RegistoPedidos
     participant P as pedido: PedidoReparacao
     actor C as Cliente
 
-    R->>E: confirmarEntrega(codigoPedido)
-    E->>P: confirmarEntrega()
-    alt [estado = Pronto para entrega]
-        P-->>E: aceite
-        E-->>R: confirmação (estado = Entregue)
-        R->>C: entregarBicicleta()
-    else [estado ≠ Pronto para entrega]
-        P-->>E: recusado
-        E-->>R: aviso (pedido não está pronto)
+    R->>E: indicarCodigo(codigoPedido)
+    E->>G: obterPedido(codigoPedido)
+    alt [pedido não encontrado]
+        G-->>E: null
+        E-->>R: erro (código de pedido inválido)
+    else [pedido encontrado]
+        G-->>E: pedido
+        E->>P: confirmarEntrega()
+        alt [estado = Pronto para entrega]
+            P-->>E: aceite
+            E-->>R: confirmação (estado = Entregue)
+            R->>C: entregarBicicleta()
+        else [estado ≠ Pronto para entrega]
+            P-->>E: recusado
+            E-->>R: aviso (pedido não está pronto)
+        end
     end
     note over P: A entrega só é aceite se o estado for Pronto para entrega.
