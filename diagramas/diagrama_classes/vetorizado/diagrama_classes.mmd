@@ -1,24 +1,35 @@
 classDiagram
-    direction LR
+    direction TB
+
+    class Oficina {
+        -designacao : Texto
+        -morada : Texto
+        -contacto : Texto
+        +listarPedidos() PedidoReparacao [0..*]
+    }
 
     class Funcionario {
         <<abstract>>
         -idFuncionario : Texto
         -nome : Texto
+        -contacto : Texto
     }
 
     class Rececionista {
-        +registarPedido(bicicleta : Bicicleta, descricaoAvaria : Texto) PedidoReparacao
         +registarBicicleta(cliente : Cliente, marca : Texto, modelo : Texto, numeroSerie : Texto) Bicicleta
+        +registarPedido(bicicleta : Bicicleta, descricaoAvaria : Texto) PedidoReparacao
         +atribuirPedido(pedido : PedidoReparacao, mecanico : Mecanico) Booleano
-        +confirmarEntrega(pedido : PedidoReparacao) Booleano
-        +cancelarPedido(pedido : PedidoReparacao) Booleano
         +consultarPedidos(estado : EstadoPedido [0..1]) PedidoReparacao [0..*]
+        +consultarHistorico(bicicleta : Bicicleta) PedidoReparacao [0..*]
+        +entregarBicicleta(pedido : PedidoReparacao) Booleano
+        +cancelarPedido(pedido : PedidoReparacao) Booleano
     }
 
     class Mecanico {
         +consultarPedidosAtribuidos() PedidoReparacao [0..*]
+        +iniciarReparacao(pedido : PedidoReparacao) Booleano
         +atualizarProgresso(pedido : PedidoReparacao, descricao : Texto) RegistoProgresso
+        +concluirReparacao(pedido : PedidoReparacao) Booleano
     }
 
     class Cliente {
@@ -26,6 +37,7 @@ classDiagram
         -nome : Texto
         -telefone : Texto
         -email : Texto
+        -morada : Texto [0..1]
         +consultarPedido(codigoPedido : Texto) PedidoReparacao
         +consultarEstado(codigoPedido : Texto) EstadoPedido
     }
@@ -35,8 +47,10 @@ classDiagram
         -marca : Texto
         -modelo : Texto
         -numeroSerie : Texto
+        -observacoes : Texto [0..1]
         +temPedidoEmAberto() Booleano
         +pedidoEmAberto() PedidoReparacao [0..1]
+        +historicoPedidos() PedidoReparacao [0..*]
     }
 
     class PedidoReparacao {
@@ -56,12 +70,25 @@ classDiagram
         +cancelar() Booleano
         +consultarEstado() EstadoPedido
         +estaEmAberto() Booleano
+        -registarInicio() void
+        -registarConclusao() void
+        -registarDataEntrega() void
+        -registarCancelamento() void
+        -adicionarRegistoProgresso(descricao : Texto) RegistoProgresso
     }
 
     class RegistoProgresso {
         -dataHora : Data
         -descricao : Texto
         -estado : EstadoPedido
+        +criar(dataHora : Data, descricao : Texto, estado : EstadoPedido) RegistoProgresso
+    }
+
+    class RegistoPedidos {
+        -pedidos : PedidoReparacao [0..*]
+        +obterPedido(codigo : Texto) PedidoReparacao [0..1]
+        +listarPedidos(estado : EstadoPedido [0..1]) PedidoReparacao [0..*]
+        +guardar(pedido : PedidoReparacao) void
     }
 
     class EstadoPedido {
@@ -73,6 +100,8 @@ classDiagram
         CANCELADO
     }
 
+    Oficina "1" o-- "0..*" Funcionario : emprega
+    Oficina "1" -- "0..*" PedidoReparacao : gere
     Funcionario <|-- Rececionista
     Funcionario <|-- Mecanico
     Cliente "1" -- "0..*" Bicicleta : possui
@@ -81,6 +110,7 @@ classDiagram
     Rececionista "1" -- "0..*" PedidoReparacao : regista
     PedidoReparacao "1" *-- "0..*" RegistoProgresso : historico
     Mecanico "1" -- "0..*" RegistoProgresso : atualiza
+    RegistoPedidos "1" o-- "0..*" PedidoReparacao : armazena
     PedidoReparacao --> EstadoPedido : estado
     Cliente ..> PedidoReparacao : consulta
 

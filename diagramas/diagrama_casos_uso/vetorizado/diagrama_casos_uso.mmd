@@ -1,41 +1,49 @@
-flowchart LR
-    Rececionista@{ shape: person, label: "Rececionista" }
-    Mecanico@{ shape: person, label: "Mecânico" }
-    Cliente@{ shape: person, label: "Cliente" }
+usecase-beta
+accTitle: Casos de uso do sistema Pedal Aberto
+accDescr: Atores e casos de uso do sistema de gestão de reparações de bicicletas.
 
-    subgraph Sistema["Fronteira do sistema: Pedal Aberto"]
-        direction TB
-        RP([Registar pedido])
-        RB([Registar bicicleta])
-        AM([Atribuir pedido a mecânico])
-        CP([Consultar pedidos])
-        CH([Consultar histórico de pedidos])
-        CE([Entregar bicicleta])
-        CA([Cancelar pedido])
-        CMA([Consultar pedidos atribuídos])
-        IR([Iniciar reparação])
-        AP([Atualizar progresso da reparação])
-        CR([Concluir reparação])
-        CEP([Consultar estado do pedido])
-        VPA([Verificar pedido em aberto da bicicleta])
-        VEP([Verificar estado do pedido])
+direction LR
 
-        RP -.->|«include»| VPA
-        CE -.->|«include»| VEP
-        CA -.->|«include»| VEP
-        IR -.->|«include»| VEP
-        CR -.->|«include»| VEP
-        RB -.->|«extend»| RP
-    end
+actor Rececionista
+actor Mecanico("Mecânico")
+actor Cliente
 
-    Rececionista --> RP
-    Rececionista --> AM
-    Rececionista --> CP
-    Rececionista --> CH
-    Rececionista --> CE
-    Rececionista --> CA
-    Mecanico --> CMA
-    Mecanico --> IR
-    Mecanico --> AP
-    Mecanico --> CR
-    Cliente --> CEP
+systemBoundary "Sistema Pedal Aberto"
+  RP("Registar pedido")
+  RB("Registar bicicleta")
+  AM("Atribuir pedido a mecânico")
+  CP("Consultar pedidos")
+  CH("Consultar histórico de pedidos")
+  EB("Entregar bicicleta")
+  CA("Cancelar pedido")
+  CMA("Consultar pedidos atribuídos")
+  IR("Iniciar reparação")
+  AP("Atualizar progresso da reparação")
+  CR("Concluir reparação")
+  CEP("Consultar estado do pedido")
+  VPA("Verificar pedido em aberto da bicicleta")
+  VEP("Verificar estado do pedido")
+end
+
+Rececionista --> RP
+Rececionista --> AM
+Rececionista --> CP
+Rececionista --> CH
+Rececionista --> EB
+Rececionista --> CA
+Mecanico --> CMA
+Mecanico --> IR
+Mecanico --> AP
+Mecanico --> CR
+Cliente --> CEP
+
+RP ..> : include VPA
+EB ..> : include VEP
+CA ..> : include VEP
+IR ..> : include VEP
+AP ..> : include VEP
+CR ..> : include VEP
+RB ..> : extend RP
+
+note for RP "Uma bicicleta só pode ter um pedido em aberto"
+note for EB "Só pode ser entregue no estado Pronto para entrega"
