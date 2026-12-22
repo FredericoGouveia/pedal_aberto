@@ -1,18 +1,18 @@
 sequenceDiagram
     autonumber
-    actor Rececionista
-    participant App as Aplicação
-    participant Pedido as PedidoReparacao
-    actor Cliente
+    actor R as Rececionista
+    participant E as ecrã: Entrega
+    participant P as pedido: PedidoReparacao
+    actor C as Cliente
 
-    Rececionista->>App: confirmarEntrega(codigoPedido)
-    App->>Pedido: consultarEstado()
-    Pedido-->>App: estado
-    alt Estado diferente de PRONTO_PARA_ENTREGA
-        App-->>Rececionista: recusar entrega (pedido não está pronto)
-    else Estado igual a PRONTO_PARA_ENTREGA
-        App->>Pedido: confirmarEntrega()
-        Pedido-->>App: estado = ENTREGUE
-        App-->>Rececionista: entrega confirmada
-        Rececionista->>Cliente: entregar bicicleta
+    R->>E: confirmarEntrega(codigoPedido)
+    E->>P: confirmarEntrega()
+    alt [estado = Pronto para entrega]
+        P-->>E: aceite
+        E-->>R: confirmação (estado = Entregue)
+        R->>C: entregarBicicleta()
+    else [estado ≠ Pronto para entrega]
+        P-->>E: recusado
+        E-->>R: aviso (pedido não está pronto)
     end
+    note over P: A entrega só é aceite se o estado for Pronto para entrega.

@@ -1,49 +1,64 @@
 classDiagram
     direction LR
 
-    class Cliente {
-        -idCliente : String
-        -nome : String
-        -telefone : String
-        -email : String
-        +consultarEstado(codigoPedido : String) PedidoReparacao
-    }
-
-    class Bicicleta {
-        -idBicicleta : String
-        -marca : String
-        -modelo : String
-        -numeroSerie : String
-        +temPedidoEmAberto() boolean
-    }
-
-    class PedidoReparacao {
-        -codigo : String
-        -dataEntrada : DateTime
-        -descricaoAvaria : String
-        -estado : EstadoPedido
-        +atribuirMecanico(mecanico : Mecanico) void
-        +iniciarReparacao() void
-        +concluirReparacao() void
-        +confirmarEntrega() void
-        +cancelar() void
-        +consultarEstado() EstadoPedido
-    }
-
-    class Mecanico {
-        -idMecanico : String
-        -nome : String
-        +consultarPedidosAtribuidos() List~PedidoReparacao~
-        +atualizarProgresso(pedido : PedidoReparacao) void
+    class Funcionario {
+        <<abstract>>
+        -idFuncionario : Texto
+        -nome : Texto
     }
 
     class Rececionista {
-        -idRececionista : String
-        -nome : String
-        +registarPedido(bicicleta : Bicicleta, descricaoAvaria : String) PedidoReparacao
-        +atribuirPedido(pedido : PedidoReparacao, mecanico : Mecanico) void
-        +confirmarEntrega(pedido : PedidoReparacao) void
-        +cancelarPedido(pedido : PedidoReparacao) void
+        +registarPedido(bicicleta : Bicicleta, descricaoAvaria : Texto) PedidoReparacao
+        +atribuirPedido(pedido : PedidoReparacao, mecanico : Mecanico) Booleano
+        +confirmarEntrega(pedido : PedidoReparacao) Booleano
+        +cancelarPedido(pedido : PedidoReparacao) Booleano
+        +consultarPedidos(estado : EstadoPedido [0..1]) PedidoReparacao [0..*]
+    }
+
+    class Mecanico {
+        +consultarPedidosAtribuidos() PedidoReparacao [0..*]
+        +atualizarProgresso(pedido : PedidoReparacao, descricao : Texto) RegistoProgresso
+    }
+
+    class Cliente {
+        -idCliente : Texto
+        -nome : Texto
+        -telefone : Texto
+        -email : Texto
+        +consultarEstado(codigoPedido : Texto) EstadoPedido
+    }
+
+    class Bicicleta {
+        -idBicicleta : Texto
+        -marca : Texto
+        -modelo : Texto
+        -numeroSerie : Texto
+        +temPedidoEmAberto() Booleano
+        +pedidoEmAberto() PedidoReparacao [0..1]
+    }
+
+    class PedidoReparacao {
+        -codigo : Texto
+        -dataEntrada : Data
+        -descricaoAvaria : Texto
+        -estado : EstadoPedido
+        -dataInicioReparacao : Data [0..1]
+        -dataConclusao : Data [0..1]
+        -dataEntrega : Data [0..1]
+        +atribuirMecanico(mecanico : Mecanico) Booleano
+        +iniciarReparacao() Booleano
+        +atualizarProgresso(descricao : Texto) RegistoProgresso
+        +concluirReparacao() Booleano
+        +confirmarEntrega() Booleano
+        +cancelar() Booleano
+        +consultarEstado() EstadoPedido
+        +estaEmAberto() Booleano
+    }
+
+    class RegistoProgresso {
+        -dataHora : Data
+        -descricao : Texto
+        -estado : EstadoPedido
     }
 
     class EstadoPedido {
@@ -55,11 +70,16 @@ classDiagram
         CANCELADO
     }
 
+    Funcionario <|-- Rececionista
+    Funcionario <|-- Mecanico
     Cliente "1" -- "0..*" Bicicleta : possui
     Bicicleta "1" -- "0..*" PedidoReparacao : refere-se
     Mecanico "0..1" -- "0..*" PedidoReparacao : responsavel
     Rececionista "1" -- "0..*" PedidoReparacao : regista
+    PedidoReparacao "1" *-- "0..*" RegistoProgresso : historico
+    Mecanico "1" -- "0..*" RegistoProgresso : atualiza
     PedidoReparacao --> EstadoPedido : estado
+    Cliente ..> PedidoReparacao : consulta
 
     note for Bicicleta "Uma bicicleta só pode ter um pedido em aberto (não Entregue nem Cancelado)"
     note for PedidoReparacao "A entrega exige o estado Pronto para entrega; cancelar só antes de iniciar a reparação"

@@ -10,6 +10,13 @@ dist/
 .env.*
 *.pem
 
+# Documentos locais do grupo (não vão para o GitHub)
+notas.md
+pedal_aberto.docx
+pedal_aberto.pdf
+trabalho_pratico_ads_pedal_aberto.pdf
+_material/
+
 # Sistema e temporários
 .DS_Store
 Thumbs.db

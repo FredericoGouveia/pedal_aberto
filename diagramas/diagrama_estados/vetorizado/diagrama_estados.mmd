@@ -8,10 +8,11 @@ stateDiagram-v2
     state "Cancelado" as Cancelado
 
     [*] --> Recebido
-    Recebido --> EmReparacao : iniciar reparação [mecânico atribuído]
-    Recebido --> Cancelado : cancelar [antes de iniciar a reparação]
-    EmReparacao --> ProntoParaEntrega : concluir reparação
-    ProntoParaEntrega --> Entregue : confirmar entrega [estado = Pronto para entrega]
+    Recebido --> EmReparacao : iniciarReparacao [mecanicoAtribuido] / registarInicioReparacao()
+    Recebido --> Cancelado : cancelar [estado = Recebido] / registarCancelamento()
+    EmReparacao --> EmReparacao : atualizarProgresso [descricao != ""] / adicionarRegistoProgresso()
+    EmReparacao --> ProntoParaEntrega : concluirReparacao / registarConclusaoReparacao()
+    ProntoParaEntrega --> Entregue : confirmarEntrega [estado = Pronto para entrega] / registarDataEntrega()
     Entregue --> [*]
     Cancelado --> [*]
 
