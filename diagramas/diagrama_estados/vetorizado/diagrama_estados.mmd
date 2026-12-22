@@ -11,10 +11,10 @@ stateDiagram-v2
 
     Recebido : Aguarda atribuição de mecânico e início da reparação
     Recebido : atribuirMecanico(mecanico) [mecanico != null]
-    EmReparacao : Reparação em curso; aceita atualizações de progresso
-    ProntoParaEntrega : Reparação concluída; aguarda confirmação de entrega
-    Entregue : Bicicleta entregue ao cliente; estado final
-    Cancelado : Pedido cancelado antes de iniciar a reparação; pode ser reaberto
+    EmReparacao : Reparação em curso, aceita atualizações de progresso
+    ProntoParaEntrega : Reparação concluída, aguarda confirmação de entrega
+    Entregue : Bicicleta entregue ao cliente, estado final
+    Cancelado : Pedido cancelado antes de iniciar a reparação, pode ser reaberto
 
     [*] --> Recebido
     Recebido --> EmReparacao : iniciarReparacao [mecanicoAtribuido] / registarInicio()
