@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import styles from "./layout.module.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,14 +13,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-PT">
-      <body className={styles.corpo}>
-        <header className={styles.cabecalho}>
-          <div className={styles.conteudoCabecalho}>
-            <span className={styles.marca}>Pedal Aberto</span>
+      <body className="m-0 flex min-h-screen flex-col">
+        <header className="border-b border-borda bg-superficie">
+          <div className="mx-auto flex max-w-[68rem] flex-wrap items-center justify-between gap-4 px-6 py-4">
+            <span className="text-[1.15rem] font-extrabold tracking-[-0.02em] text-texto">Pedal Aberto</span>
           </div>
         </header>
-        <main className={styles.conteudo}>{children}</main>
-        <footer className={styles.rodape}>Trabalho prático de ADS · dados fictícios</footer>
+        <main className="mx-auto w-full max-w-[68rem] flex-1 px-6 py-10">{children}</main>
+        <footer className="p-6 text-center text-sm text-texto-suave">
+          Trabalho prático de ADS · dados fictícios
+        </footer>
       </body>
     </html>
   );

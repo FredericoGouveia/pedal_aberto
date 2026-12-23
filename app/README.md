@@ -1,6 +1,6 @@
 # Pedal Aberto, aplicação
 
-Aplicação web para acompanhar as reparações de bicicletas da oficina comunitária Pedal Aberto, da receção à entrega. Next.js (App Router) com React e TypeScript, API em route handlers e base de dados SQLite local através de `better-sqlite3`.
+Aplicação web para acompanhar as reparações de bicicletas da oficina comunitária Pedal Aberto, da receção à entrega. Next.js (App Router) com React e TypeScript, API em route handlers, base de dados SQLite local através de `better-sqlite3` e estilos com Tailwind CSS (tokens em `src/app/globals.css`).
 
 ## Pré-requisitos
 
@@ -17,9 +17,20 @@ npm run db:reset
 npm run dev
 ```
 
-O servidor fica disponível em http://localhost:3000. Nesta base estão implementadas a API e a estrutura inicial da aplicação; os ecrãs de receção, mecânico e cliente são acrescentados na tarefa de ecrãs.
+O servidor fica disponível em http://localhost:3000. A aplicação tem os ecrãs dos três perfis de teste: escolha de perfil em `/`, receção em `/rececao`, área do mecânico em `/mecanico` e consulta do cliente em `/cliente`.
 
 `npm run db:reset` cria (ou recria) o ficheiro `dados/pedal_aberto.db` a partir de `dados/esquema.sql` e `dados/dados_iniciais.sql`. O ficheiro da base de dados é local e nunca é commitado.
+
+## Ecrãs
+
+| Rota | Perfil | O que permite |
+|---|---|---|
+| `/` | — | Escolher o perfil de teste |
+| `/rececao` | Rececionista | Registar clientes, bicicletas e pedidos; listar e filtrar pedidos; atribuir mecânicos; cancelar pedidos no estado Recebido; confirmar entregas; consultar o histórico de progresso de cada pedido |
+| `/mecanico` | Mecânico | Escolher o mecânico; consultar os pedidos atribuídos; iniciar a reparação; registar progresso; concluir a reparação |
+| `/cliente` | Cliente | Consultar o estado, as datas e o histórico de progresso de um pedido pelo código |
+
+As listas e os ecrãs têm estados de carregamento (`loading.tsx`), de lista vazia e de erro (`error.tsx` com botão para tentar novamente). Todas as alterações passam pela API em `/api`; as regras de negócio continuam garantidas no servidor e na base de dados.
 
 ## Perfis de teste
 
