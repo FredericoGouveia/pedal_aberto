@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent, type ReactElement } from "react";
 import { Button } from "@/components/base/buttons/button";
+import { Input } from "@/components/base/input/input";
 import { NativeSelect } from "@/components/base/select/select-native";
 import { ORDEM_PADRAO, type OrdemPedidos } from "@/components/ordenacao_pedidos";
 import type { Bicicleta } from "@/lib/dominio/bicicleta";
@@ -11,6 +12,7 @@ import { ESTADOS_PEDIDO, rotuloEstado, type EstadoPedido } from "@/lib/dominio/e
 import type { Mecanico } from "@/lib/dominio/funcionario";
 
 export interface ValoresFiltrosPedidos {
+  codigo: string;
   estado: EstadoPedido | "";
   mecanicoId: string;
   bicicletaId: string;
@@ -33,6 +35,7 @@ export default function FiltrosPedidos({
   rececionistaId,
 }: PropsFiltrosPedidos): ReactElement {
   const router = useRouter();
+  const [codigo, setCodigo] = useState<string>(filtros.codigo);
   const [estado, setEstado] = useState<string>(filtros.estado);
   const [mecanicoId, setMecanicoId] = useState(filtros.mecanicoId);
   const [bicicletaId, setBicicletaId] = useState(filtros.bicicletaId);
@@ -40,15 +43,20 @@ export default function FiltrosPedidos({
   const [aAtualizar, iniciarTransicao] = useTransition();
 
   const clientePorId = new Map(clientes.map((cliente) => [cliente.idCliente, cliente.nome]));
-  const temFiltros = estado !== "" || mecanicoId !== "" || bicicletaId !== "";
+  const temFiltros = codigo.trim() !== "" || estado !== "" || mecanicoId !== "" || bicicletaId !== "";
 
   function construirEndereco(
+    codigoFiltro: string,
     estadoFiltro: string,
     mecanicoFiltro: string,
     bicicletaFiltro: string,
     ordemEscolhida: OrdemPedidos,
   ): string {
     const parametros = new URLSearchParams();
+    const codigoLimpo = codigoFiltro.trim();
+    if (codigoLimpo !== "") {
+      parametros.set("codigo", codigoLimpo);
+    }
     if (estadoFiltro !== "") {
       parametros.set("estado", estadoFiltro);
     }
@@ -70,7 +78,7 @@ export default function FiltrosPedidos({
 
   function aoSubmeter(evento: FormEvent<HTMLFormElement>): void {
     evento.preventDefault();
-    const destino = construirEndereco(estado, mecanicoId, bicicletaId, ordem);
+    const destino = construirEndereco(codigo, estado, mecanicoId, bicicletaId, ordem);
     iniciarTransicao(() => {
       router.push(destino, { scroll: false });
     });
@@ -79,17 +87,18 @@ export default function FiltrosPedidos({
   function aoMudarOrdem(novaOrdem: string): void {
     const ordemEscolhida: OrdemPedidos = novaOrdem === "antigos" ? "antigos" : ORDEM_PADRAO;
     setOrdem(ordemEscolhida);
-    const destino = construirEndereco(estado, mecanicoId, bicicletaId, ordemEscolhida);
+    const destino = construirEndereco(codigo, estado, mecanicoId, bicicletaId, ordemEscolhida);
     iniciarTransicao(() => {
       router.push(destino, { scroll: false });
     });
   }
 
   function aoLimpar(): void {
+    setCodigo("");
     setEstado("");
     setMecanicoId("");
     setBicicletaId("");
-    const destino = construirEndereco("", "", "", ordem);
+    const destino = construirEndereco("", "", "", "", ordem);
     iniciarTransicao(() => {
       router.push(destino, { scroll: false });
     });
@@ -101,6 +110,15 @@ export default function FiltrosPedidos({
       aria-busy={aAtualizar}
       className="rounded-xl border border-secondary bg-primary p-4 shadow-xs sm:p-5"
     >
+      <div className="mb-4 max-w-md">
+        <Input
+          label="Pesquisar por código"
+          name="codigo"
+          placeholder="PA-2026-0001"
+          value={codigo}
+          onChange={setCodigo}
+        />
+      </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <NativeSelect
           label="Estado"

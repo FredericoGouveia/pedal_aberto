@@ -26,7 +26,7 @@ O servidor fica disponível em http://localhost:3000. A aplicação tem os ecrã
 | Rota | Perfil | O que permite |
 |---|---|---|
 | `/` | — | Escolher o perfil de teste |
-| `/rececao` | Rececionista | Registar clientes, bicicletas e pedidos; listar, filtrar e ordenar pedidos por data (mais recentes ou mais antigos primeiro); atribuir mecânicos; cancelar pedidos no estado Recebido; confirmar entregas; consultar o histórico de progresso de cada pedido |
+| `/rececao` | Rececionista | Registar clientes, bicicletas e pedidos; listar, filtrar por estado, mecânico, bicicleta ou código e ordenar pedidos por data (mais recentes ou mais antigos primeiro); atribuir mecânicos; cancelar pedidos no estado Recebido; confirmar entregas; consultar o histórico de progresso de cada pedido |
 | `/mecanico` | Mecânico | Escolher o mecânico; consultar os pedidos atribuídos; iniciar a reparação; registar progresso; concluir a reparação |
 | `/cliente` | Cliente | Consultar o estado, as datas e o histórico de progresso de um pedido pelo código |
 
