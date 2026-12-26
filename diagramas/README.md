@@ -77,16 +77,16 @@ Operações relevantes para as regras:
 
 ## Diagrama de Sequência de Entregar bicicleta
 
-Participantes: Rececionista, `ecrã: Entrega`, `registo: RegistoPedidos`, `pedido: PedidoReparacao` e Cliente.
+Participantes: Rececionista, `ecrã: Receção`, `registo: RegistoPedidos`, `pedido: PedidoReparacao` e Cliente.
 
-1. O Rececionista indica o código no ecrã.
-2. Se o código estiver vazio, o ecrã devolve um aviso e não consulta o registo.
-3. Com o código preenchido, o ecrã pede o pedido ao `RegistoPedidos`.
-4. Se o pedido não existir, o ecrã devolve erro de código inválido.
+1. Na lista da Receção, o Rececionista escolhe o cartão do pedido e carrega em «Confirmar entrega». O botão só aparece nos pedidos no estado Pronto para entrega.
+2. O ecrã pede confirmação e o Rececionista confirma.
+3. O ecrã pede o pedido ao `RegistoPedidos` (`obterPedido(codigoPedido)`), relendo o estado atual.
+4. Se o pedido não existir, o ecrã devolve erro de pedido não encontrado.
 5. Se existir, o ecrã chama `confirmarEntrega()` no objeto `PedidoReparacao`, que valida o estado.
 6. `[estado = Pronto para entrega]`: o pedido regista a data de entrega e devolve `aceite`; o ecrã guarda o pedido, confirma ao Rececionista o estado Entregue, e o Rececionista entrega a bicicleta ao Cliente, que confirma a receção.
 7. `[estado ≠ Pronto para entrega]`: o pedido devolve `recusado` com o estado atual e o ecrã apresenta o aviso; o estado mantém-se.
-8. A nota do diagrama regista a regra: a entrega só é aceite se o estado for Pronto para entrega.
+8. A nota do diagrama regista a regra: a lista só mostra a ação nos pedidos Pronto para entrega e a entrega só é aceite nesse estado.
 
 ## Diagrama de Estados do PedidoReparacao
 
