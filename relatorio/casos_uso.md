@@ -20,7 +20,7 @@ O Cliente não cria o pedido diretamente. O caso de uso `Solicitar reparação`,
 
 - O Rececionista tem acesso ao sistema (na aplicação, o perfil de teste **Rececionista** está escolhido).
 - O Cliente entregou a bicicleta no balcão e indicou a avaria, para que a descrição da avaria possa ser registada.
-- A bicicleta e o Cliente existem no sistema. Se ainda não existirem, o fluxo estende-se com `Registar cliente` e `Registar bicicleta` antes de continuar.
+- A bicicleta e o Cliente existem no sistema. Se ainda não existirem, o fluxo estende-se com `Registar cliente` e `Registar bicicleta` antes de continuar (ver Extensões).
 
 ### Fluxo principal
 
@@ -40,13 +40,13 @@ O Cliente não cria o pedido diretamente. O caso de uso `Solicitar reparação`,
 
 1. **Bicicleta com pedido em aberto (passo 5).** O sistema deteta que a bicicleta já tem um pedido que não está `ENTREGUE` nem `CANCELADO`. O registo é recusado com a mensagem «Esta bicicleta já tem um pedido em aberto.» (HTTP 409 na API). Não é criado pedido nem emitido código, e o pedido existente mantém-se como estava. O Rececionista informa o Cliente de que a bicicleta já tem uma reparação em curso.
 2. **Descrição da avaria em falta, vazia ou em branco (passo 2).** Se o campo não for indicado (ou não for texto), o sistema recusa com «O campo descrição da avaria é obrigatório.»; se for vazio ou só com espaços, com «O campo descrição da avaria não pode estar vazio.» (HTTP 400 nos dois casos). Não é criado pedido. O Rececionista pede a descrição da avaria ao Cliente e repete o registo.
-3. **Bicicleta inexistente (passo 3).** A bicicleta não existe no registo: o sistema devolve «Bicicleta não encontrada.» (HTTP 404) e não cria o pedido.
+3. **Bicicleta inexistente (passo 3).** O identificador de bicicleta indicado não existe no registo (por exemplo, numa chamada direta à API): o sistema devolve «Bicicleta não encontrada.» (HTTP 404) e não cria o pedido. No percurso normal pelo ecrã, a bicicleta é registada primeiro (ver Extensões).
 4. **Rececionista inválido (passo 4).** O funcionário indicado não existe (HTTP 404, «Rececionista não encontrado.») ou não tem o papel `RECECIONISTA` (HTTP 400, «O funcionário indicado não é rececionista.»). O pedido não é criado.
 5. **Registo simultâneo para a mesma bicicleta.** O índice único parcial da base de dados garante que existe no máximo um pedido em aberto por bicicleta. Se outro registo entrar primeiro, o segundo é recusado com a mesma mensagem e o mesmo HTTP 409 do ponto 1.
 
 ### Extensões (casos de uso que estendem Registar pedido)
 
-Se o Cliente ou a bicicleta ainda não estiverem registados, o registo não é recusado: o fluxo estende-se com os casos de uso do Diagrama de Casos de Uso e retoma no passo 3 do fluxo principal.
+Se o Cliente ou a bicicleta ainda não estiverem registados, o fluxo estende-se com os casos de uso do Diagrama de Casos de Uso e retoma no passo 3 do fluxo principal. No ecrã de registo da aplicação, o Rececionista regista primeiro o cliente e a bicicleta e só depois escolhe a bicicleta na lista para registar o pedido; a recusa 3 é a proteção da API para um identificador de bicicleta que não existe.
 
 - **Bicicleta ainda não registada.** O caso de uso `Registar bicicleta` estende `Registar pedido`: o Rececionista regista a bicicleta para um cliente existente e retoma o passo 3.
 - **Cliente ainda não registado.** O caso de uso `Registar cliente` estende `Registar bicicleta`: o Rececionista regista primeiro o cliente, depois a bicicleta e retoma o passo 3. Estes dois casos de uso só acontecem quando o registo ainda não existe.
@@ -74,27 +74,28 @@ Se o Cliente ou a bicicleta ainda não estiverem registados, o registo não é r
 - O pedido existe no sistema e é identificado pelo código `PA-AAAA-NNNN`.
 - O Cliente está presente no balcão para receber a bicicleta.
 
-O estado do pedido não é pré-condição: é verificado dentro do caso de uso, no caso de uso incluído `Verificar estado do pedido` (passo 4). Se o pedido não estiver `PRONTO_PARA_ENTREGA`, aplica-se o fluxo de recusa 3 e o estado mantém-se.
+O estado do pedido não é pré-condição: é verificado dentro do caso de uso, no caso de uso incluído `Verificar estado do pedido` (passo 5). A lista da Receção só mostra o botão «Confirmar entrega» nos pedidos `PRONTO_PARA_ENTREGA`; se o estado mudar entretanto, aplica-se o fluxo de recusa 1 e o estado mantém-se.
 
 ### Fluxo principal
 
-1. O Rececionista indica o código do pedido no ecrã de entrega (`indicarCodigo(codigoPedido)`).
-2. O ecrã confirma que o código está preenchido.
-3. O ecrã pede o pedido ao `RegistoPedidos` (`obterPedido(codigoPedido)`) e obtém o `PedidoReparacao` correspondente.
-4. O sistema executa o caso de uso incluído `Verificar estado do pedido`: o pedido está no estado `PRONTO_PARA_ENTREGA`.
-5. O ecrã chama `confirmarEntrega()` no `PedidoReparacao`.
-6. O pedido valida a guarda `[estado = Pronto para entrega]`, regista a data de entrega (`registarDataEntrega()`) e passa ao estado `ENTREGUE`; devolve `aceite`.
-7. O ecrã guarda o pedido atualizado no `RegistoPedidos` (`guardar(pedido)`).
-8. O ecrã confirma ao Rececionista que a entrega foi registada, com o estado `Entregue` (rótulo de `ENTREGUE`).
-9. O Rececionista entrega a bicicleta ao Cliente.
-10. O Cliente recebe a bicicleta e confirma a receção.
-11. O caso de uso termina.
+1. O Rececionista abre a Receção e localiza o pedido na lista de pedidos.
+2. O Rececionista carrega em «Confirmar entrega» no cartão do pedido. A aplicação pede confirmação («Confirmar a entrega do pedido PA-AAAA-NNNN?»).
+3. O Rececionista confirma.
+4. A aplicação pede o pedido ao `RegistoPedidos` (`obterPedido(codigoPedido)`) e obtém o `PedidoReparacao` correspondente, relendo o estado atual.
+5. O sistema executa o caso de uso incluído `Verificar estado do pedido`: o pedido está no estado `PRONTO_PARA_ENTREGA`.
+6. A aplicação chama `confirmarEntrega()` no `PedidoReparacao`.
+7. O pedido valida a guarda `[estado = Pronto para entrega]`, regista a data de entrega (`registarDataEntrega()`) e passa ao estado `ENTREGUE`; devolve `aceite`.
+8. A aplicação guarda o pedido atualizado no `RegistoPedidos` (`guardar(pedido)`).
+9. A aplicação confirma ao Rececionista que a entrega foi registada: «Entrega do pedido PA-AAAA-NNNN registada. O pedido está Entregue.», com o rótulo `Entregue` (de `ENTREGUE`).
+10. O Rececionista entrega a bicicleta ao Cliente.
+11. O Cliente recebe a bicicleta e confirma a receção.
+12. O caso de uso termina.
 
 ### Fluxo de recusa
 
-1. **Código vazio (passo 2).** O ecrã devolve o aviso «Indique o código do pedido» e não consulta o `RegistoPedidos`. Nada é alterado.
-2. **Código inexistente (passo 3).** O `RegistoPedidos` não encontra o pedido. O ecrã devolve o erro «Código de pedido inválido» (HTTP 404 na API, «Pedido não encontrado.»). Nada é alterado.
-3. **Pedido noutro estado (passos 4 a 6).** O caso de uso `Verificar estado do pedido` não se confirma: `confirmarEntrega()` devolve `recusado` com o estado atual, o pedido não regista a data de entrega e mantém o estado. O ecrã apresenta o aviso «O pedido não está pronto para entrega» (HTTP 409 na API, «A entrega só é possível quando o pedido está pronto para entrega.»). Aplica-se a `RECEBIDO`, `EM_REPARACAO` e `CANCELADO`; aplica-se também a `ENTREGUE`, porque uma entrega já confirmada não pode ser repetida. O Rececionista informa o Cliente do estado atual do pedido.
+1. **Pedido noutro estado (passos 5 a 7).** Se o estado do pedido já não for `PRONTO_PARA_ENTREGA` quando a aplicação o relê, o caso de uso incluído `Verificar estado do pedido` não se confirma: `confirmarEntrega()` devolve `recusado` com o estado atual, o pedido não regista a data de entrega e mantém o estado. A API devolve HTTP 409 com «A entrega só é possível quando o pedido está pronto para entrega.» e o ecrã apresenta essa mensagem. Aplica-se a `RECEBIDO`, `EM_REPARACAO` e `CANCELADO`; aplica-se também a `ENTREGUE`, porque uma entrega já confirmada não pode ser repetida. A lista é atualizada e o Rececionista informa o Cliente do estado atual do pedido.
+2. **Pedido inexistente (passo 4).** Se o pedido já não existir quando a aplicação o vai buscar, o `RegistoPedidos` não o encontra e a API devolve HTTP 404 com «Pedido não encontrado.». Nada é alterado. Na interface o botão só existe para pedidos da lista, por isso este caso é uma proteção da API.
+3. **Bloqueio na lista (passos 1 e 2).** O botão «Confirmar entrega» não é mostrado nos pedidos noutros estados: o cartão desses pedidos mostra apenas o estado e as ações que lhe competem, por isso o Rececionista não consegue iniciar a entrega de um pedido que não esteja `PRONTO_PARA_ENTREGA`.
 
 ### Resultado
 
@@ -107,6 +108,6 @@ O estado do pedido não é pré-condição: é verificado dentro do caso de uso,
 | Diagrama | O que fica confirmado |
 |---|---|
 | `diagrama_casos_uso` | `Solicitar reparação` inclui `Registar pedido`; `Registar pedido` inclui `Verificar pedido em aberto da bicicleta` e `Emitir código do pedido`; `Registar bicicleta` estende `Registar pedido` e `Registar cliente` estende `Registar bicicleta`; `Entregar bicicleta` é do Rececionista e do Cliente e inclui `Verificar estado do pedido` |
-| `diagrama_sequencia` | O fluxo de `Entregar bicicleta` segue as mensagens do ecrã `Entrega` com o `RegistoPedidos` e o `PedidoReparacao`, incluindo os casos de código vazio, código inválido e estado diferente de Pronto para entrega |
+| `diagrama_sequencia` | O fluxo de `Entregar bicicleta` segue as mensagens do ecrã `Receção` com o `RegistoPedidos` e o `PedidoReparacao`: escolha do pedido na lista, confirmação da entrega, verificação do estado, registo da data de entrega e recusa quando o pedido não existe ou o estado não é Pronto para entrega |
 | `diagrama_estados` | `[*] --> Recebido` no registo do pedido; `Pronto para entrega --> Entregue` com a guarda `[estado = Pronto para entrega]` e o efeito `/ registarDataEntrega()`; `Entregue --> [*]` |
 | `diagrama_classes` | `Rececionista.registarPedido`, `Rececionista.entregarBicicleta`, `RegistoPedidos.obterPedido`, `RegistoPedidos.existePedidoEmAberto`, `RegistoPedidos.guardar`, `PedidoReparacao.confirmarEntrega`, `PedidoReparacao.registarDataEntrega` e `PedidoReparacao.podeEntregar` |

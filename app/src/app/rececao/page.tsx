@@ -53,9 +53,13 @@ export default async function PaginaRececao({ searchParams }: PropsPaginaRececao
   const estadoInvalido = estadoParametro !== undefined && estadoFiltro === undefined;
   const mecanicoIdFiltro = lerParametro(parametros.mecanicoId);
   const bicicletaIdFiltro = lerParametro(parametros.bicicletaId);
+  const codigoFiltro = lerParametro(parametros.codigo);
   const ordem = lerOrdemPedidos(lerParametro(parametros.ordem));
   const temFiltros =
-    estadoFiltro !== undefined || mecanicoIdFiltro !== undefined || bicicletaIdFiltro !== undefined;
+    codigoFiltro !== undefined ||
+    estadoFiltro !== undefined ||
+    mecanicoIdFiltro !== undefined ||
+    bicicletaIdFiltro !== undefined;
   const mostrarOrdemNaUrl = ordem !== ORDEM_PADRAO;
 
   const pedidosResumo = listarPedidosResumo(baseDados, {
@@ -63,12 +67,18 @@ export default async function PaginaRececao({ searchParams }: PropsPaginaRececao
     mecanicoId: mecanicoIdFiltro,
     bicicletaId: bicicletaIdFiltro,
   });
+  const codigoPesquisa = codigoFiltro?.toUpperCase();
+  const pedidosFiltrados =
+    codigoPesquisa === undefined
+      ? pedidosResumo
+      : pedidosResumo.filter((pedido) => pedido.codigo.toUpperCase().includes(codigoPesquisa));
   const pedidos: PedidoDetalhado[] = ordenarPedidos(
-    pedidosResumo.map((pedido) => consultarPedidoDetalhado(baseDados, pedido.codigo)),
+    pedidosFiltrados.map((pedido) => consultarPedidoDetalhado(baseDados, pedido.codigo)),
     ordem,
   );
 
   const camposFiltro: CampoOculto[] = [
+    codigoFiltro !== undefined ? { nome: "codigo", valor: codigoFiltro } : null,
     estadoFiltro !== undefined ? { nome: "estado", valor: estadoFiltro } : null,
     mecanicoIdFiltro !== undefined ? { nome: "mecanicoId", valor: mecanicoIdFiltro } : null,
     bicicletaIdFiltro !== undefined ? { nome: "bicicletaId", valor: bicicletaIdFiltro } : null,
@@ -148,8 +158,9 @@ export default async function PaginaRececao({ searchParams }: PropsPaginaRececao
             </div>
 
             <FiltrosPedidos
-              key={`${estadoFiltro ?? ""}|${mecanicoIdFiltro ?? ""}|${bicicletaIdFiltro ?? ""}|${ordem}`}
+              key={`${codigoFiltro ?? ""}|${estadoFiltro ?? ""}|${mecanicoIdFiltro ?? ""}|${bicicletaIdFiltro ?? ""}|${ordem}`}
               filtros={{
+                codigo: codigoFiltro ?? "",
                 estado: estadoFiltro ?? "",
                 mecanicoId: mecanicoIdFiltro ?? "",
                 bicicletaId: bicicletaIdFiltro ?? "",

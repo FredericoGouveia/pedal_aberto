@@ -8,7 +8,7 @@ Instruções diretas do líder no chat prevalecem sobre este ficheiro. Ler tamb�
 
 - Pastas e ficheiros em minúsculas, sem espaços, sem acentos e sem caracteres especiais.
 - Separador único: `_` (snake_case). Exemplos: `diagrama_classes`, `pedal_aberto.pdf`, `casos_uso.md`.
-- Exceções: ficheiros convencionais `README.md`, `AGENTS.md`, `.github/CODEOWNERS` e `.gitkeep`.
+- Exceções: ficheiros convencionais `README.md`, `AGENTS.md`, `.github/CODEOWNERS` e `.gitkeep`; os componentes copiados do Untitled UI em `app/src/components/base/` mantêm os nomes da biblioteca (`button.tsx`, `select-native.tsx`, etc.).
 - Proibido em nomes: espaços, `-`, acentos (`ç`, `ã`, `é`, ...), parênteses e símbolos.
 - Código-fonte segue a convenção da linguagem ou ferramenta. Componentes React em `PascalCase.tsx`; módulos TypeScript em `snake_case.ts`; pastas de código em `snake_case`. Ficheiros de rota do Next.js ficam com os nomes fixos da ferramenta (`page.tsx`, `layout.tsx`, `route.ts`, `loading.tsx`, `error.tsx`).
 - Um nome descreve o conteúdo, não a data nem a pessoa: `requisitos.md`, não `requisitos_v2_final.md`.
@@ -28,7 +28,9 @@ Instruções diretas do líder no chat prevalecem sobre este ficheiro. Ler tamb�
 │   │   └── pedal_aberto.db      # base de dados de execução, ignorada
 │   ├── src/
 │   │   ├── app/            # layout, páginas e route handlers
-│   │   ├── components/     # componentes React
+│   │   ├── components/     # componentes React (base/ com componentes Untitled UI adaptados)
+│   │   ├── styles/         # theme.css e identidade.css (tema e identidade visual)
+│   │   ├── utils/          # utilitários de classes (cx) e de componentes
 │   │   └── lib/            # domínio, persistência e validação
 │   ├── tests/              # testes Vitest
 │   ├── public/
@@ -106,8 +108,8 @@ npx @mermaid-js/mermaid-cli@12 -i vetorizado/diagrama_classes.mmd -o diagrama_cl
 
 - Stack: Next.js com App Router, React, TypeScript em modo `strict`, Node.js e npm. Base de dados relacional SQLite, acedida com `better-sqlite3`; o ficheiro local é `app/dados/pedal_aberto.db`. Sem servidor de base de dados externo e sem ORM.
 - Gestor de pacotes: `npm`. Não usar `pnpm`, `yarn` ou `bun` sem indicação do líder. Commitar `package-lock.json`; nunca `node_modules`.
-- Dependências base aprovadas: `next`, `react`, `react-dom`, `typescript`, `eslint`, `vitest` e `better-sqlite3`. Qualquer outra precisa de aprovação do líder.
-- Sem bibliotecas de UI nem Tailwind: CSS Modules por componente e variáveis CSS globais em `src/app/globals.css`.
+- Dependências base aprovadas: `next`, `react`, `react-dom`, `typescript`, `eslint`, `vitest` e `better-sqlite3`. Aprovadas para os ecrãs: `tailwindcss`, `@tailwindcss/postcss`, `tailwindcss-animate`, `tailwindcss-react-aria-components`, `@untitledui/icons`, `react-aria-components` e `tailwind-merge`. Qualquer outra precisa de aprovação do líder.
+- Estilos com Tailwind CSS 4 (configurado em `app/postcss.config.mjs`), tema em `app/src/styles/theme.css` e identidade visual (asfalto, sinal, papel; Archivo nos títulos e Inter no texto) em `app/src/styles/identidade.css`. Componentes de base adaptados do Untitled UI React em `app/src/components/base/`. Sem CSS Modules.
 - Autenticação real está fora do âmbito. A aplicação usa seleção de perfil de teste no ecrã inicial: Rececionista, Mecânico ou Cliente. Não inventar passwords, cookies de sessão nem integrações externas.
 - O âmbito da primeira versão é o âmbito da versão entregue: implementar por inteiro o que entra no âmbito, com base de dados, validações e testes. Não deixar partes para uma segunda versão nem stubs.
 - Alteração 11 (reabrir pedido cancelado): fica na análise e nos modelos; não faz parte da aplicação entregue, salvo indicação do líder.
@@ -144,7 +146,7 @@ npm run build
 
 ### TypeScript e funções
 
-- `strict: true`. Nunca `any`; usar `unknown` e validar antes de usar. Sem `@ts-ignore` nem `@ts-expect-error` sem justificação aprovada pelo líder.
+- `strict: true`. Nunca `any` (exceção: o utilitário `src/utils/is_react_component.ts` copiado do Untitled UI, onde `any` é necessário para estreitar tipos de componentes); usar `unknown` e validar antes de usar. Sem `@ts-ignore` nem `@ts-expect-error` sem justificação aprovada pelo líder.
 - `const` por omissão; `let` só quando a variável é reatribuída; nunca `var`. Não mutar parâmetros nem objetos recebidos.
 - Igualdade com `===` e `!==`. Usar `async`/`await`; não encadear `.then()` em lógica nova. Tratar erros, não os ignorar em `catch` vazios.
 - Funções de domínio puras e sem dependências de React/Next. A pasta `src/lib/` não importa componentes nem usa `"use client"`.
@@ -159,7 +161,7 @@ npm run build
 - Handlers de eventos: `ao...`, por exemplo `aoSubmeter`, `aoConfirmarEntrega`, `aoCancelarPedido`.
 - Importações com o alias `@/` (por exemplo `@/lib/dominio/pedido_reparacao`). Ordem: bibliotecas externas, depois `@/...`, depois CSS. Sem caminhos relativos com `../../`.
 - Formulários com `<label>` associado a cada campo, `name` explícito, botões com `type` correto e `disabled` durante o envio. Mensagens de erro e sucesso com `role="status"` ou `aria-live="polite"`.
-- CSS: CSS Modules `*.module.css`; classes em `camelCase`; cores, espaçamentos e raios como variáveis em `globals.css`; sem estilos inline salvo valores dinâmicos.
+- CSS: classes Tailwind no JSX; cores, espaçamentos e raios vêm dos tokens de `src/styles/theme.css` e `src/styles/identidade.css`; sem estilos inline salvo valores dinâmicos. Compor classes com `cx` (`@/utils/cx`).
 - Textos de interface em PT-PT, claros e curtos. Não mostrar valores internos (`EM_REPARACAO`) ao utilizador; mostrar o rótulo (`Em reparação`).
 
 ## 7. Domínio, dados e API

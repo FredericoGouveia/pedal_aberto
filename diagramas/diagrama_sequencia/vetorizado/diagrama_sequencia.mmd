@@ -1,44 +1,42 @@
 sequenceDiagram
     autonumber
     accTitle: Sequência de Entregar bicicleta
-    accDescr: O Rececionista confirma a entrega de um pedido no ecrã. O ecrã consulta o RegistoPedidos, o pedido valida o estado e, se estiver Pronto para entrega, regista a data e a entrega. Nos restantes casos recusa e mantém o estado.
+    accDescr: O Rececionista escolhe na lista da Receção um pedido no estado Pronto para entrega e confirma a entrega. O ecrã consulta o RegistoPedidos, o pedido valida o estado e, se estiver pronto para entrega, regista a data e a entrega. Nos restantes casos recusa e mantém o estado.
 
     actor R as Rececionista
-    participant E as ecrã: Entrega
+    participant E as ecrã: Receção
     participant G as registo: RegistoPedidos
     participant P as pedido: PedidoReparacao
     actor C as Cliente
 
-    R->>E: indicarCódigo(codigoPedido)
+    R->>E: confirmar entrega do pedido (cartão da lista)
     activate E
-    alt código vazio
-        E-->>R: aviso("Indique o código do pedido")
-    else código preenchido
-        E->>G: obterPedido(codigoPedido)
-        activate G
-        G-->>E: pedido
-        deactivate G
-        alt pedido = null
-            E-->>R: erro("Código de pedido inválido")
-        else pedido encontrado
-            E->>P: confirmarEntrega()
-            activate P
-            alt estado = Pronto para entrega
-                P->>P: registarDataEntrega()
-                P-->>E: aceite
-                E->>G: guardar(pedido)
-                activate G
-                G-->>E: guardado
-                deactivate G
-                E-->>R: confirmação (estado = Entregue)
-                R->>C: entregarBicicleta(bicicleta)
-                C-->>R: receção confirmada
-            else estado ≠ Pronto para entrega
-                P-->>E: recusado (estado atual)
-                E-->>R: aviso("O pedido não está pronto para entrega")
-            end
-            deactivate P
+    E-->>R: pedido de confirmação
+    R->>E: confirma
+    E->>G: obterPedido(codigoPedido)
+    activate G
+    G-->>E: pedido
+    deactivate G
+    alt pedido não existe
+        E-->>R: erro("Pedido não encontrado")
+    else pedido existe
+        E->>P: confirmarEntrega()
+        activate P
+        alt estado = Pronto para entrega
+            P->>P: registarDataEntrega()
+            P-->>E: aceite
+            E->>G: guardar(pedido)
+            activate G
+            G-->>E: guardado
+            deactivate G
+            E-->>R: confirmação (estado = Entregue)
+            R->>C: entregarBicicleta(bicicleta)
+            C-->>R: receção confirmada
+        else estado ≠ Pronto para entrega
+            P-->>E: recusado (estado atual)
+            E-->>R: aviso("O pedido não está pronto para entrega")
         end
+        deactivate P
     end
     deactivate E
-    note over G,P: A entrega só é aceite se o estado for Pronto para entrega. Nos restantes estados o pedido não muda.
+    note over G,P: A lista da Receção só mostra o botão de confirmar entrega nos pedidos Pronto para entrega. A entrega só é aceite nesse estado e nos restantes o pedido não muda.
