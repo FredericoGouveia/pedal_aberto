@@ -1,3 +1,5 @@
+import { Button } from "@/components/base/buttons/button";
+import { NativeSelect } from "@/components/base/select/select-native";
 import type { ReactElement } from "react";
 
 export interface OpcaoFuncionario {
@@ -19,6 +21,13 @@ interface PropsSeletorFuncionario {
   camposOcultos?: CampoOculto[];
 }
 
+function iniciaisDe(nome: string): string {
+  const partes = nome.trim().split(/\s+/);
+  const primeira = partes[0]?.charAt(0) ?? "";
+  const ultima = partes.length > 1 ? partes[partes.length - 1].charAt(0) : "";
+  return `${primeira}${ultima}`.toUpperCase();
+}
+
 export default function SeletorFuncionario({
   acao,
   nomeCampo,
@@ -27,47 +36,45 @@ export default function SeletorFuncionario({
   selecionadoId,
   camposOcultos = [],
 }: PropsSeletorFuncionario): ReactElement {
-  const selecionado = funcionarios.find((funcionario) => funcionario.idFuncionario === selecionadoId) ?? funcionarios[0];
+  const selecionado =
+    funcionarios.find((funcionario) => funcionario.idFuncionario === selecionadoId) ?? funcionarios[0];
 
   if (funcionarios.length === 1) {
     return (
-      <p className="m-0">
-        <span className="mr-1 text-xs font-bold uppercase tracking-[0.06em] text-texto-suave">{rotulo}:</span>{" "}
-        <strong>{funcionarios[0].nome}</strong>
-      </p>
+      <div className="flex items-center gap-3 rounded-xl border border-secondary bg-primary py-2 pl-2 pr-4 shadow-xs">
+        <span
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-asfalto text-xs font-semibold text-papel"
+          aria-hidden="true"
+        >
+          {iniciaisDe(selecionado.nome)}
+        </span>
+        <span className="flex flex-col leading-tight">
+          <span className="text-xs text-tertiary">{rotulo} em serviço</span>
+          <span className="text-sm font-semibold text-primary">{selecionado.nome}</span>
+        </span>
+      </div>
     );
   }
 
-  const idCampo = `seletor-${nomeCampo}`;
-
   return (
-    <form method="get" action={acao} className="flex flex-wrap items-end gap-2">
+    <form method="get" action={acao} className="flex flex-wrap items-end gap-3">
       {camposOcultos.map((campo) => (
         <input key={campo.nome} type="hidden" name={campo.nome} value={campo.valor} />
       ))}
-      <div className="flex flex-col gap-1">
-        <label htmlFor={idCampo} className="text-sm font-semibold">
-          {rotulo}
-        </label>
-        <select
-          id={idCampo}
-          name={nomeCampo}
-          defaultValue={selecionado.idFuncionario}
-          className="rounded-fino border border-borda bg-superficie px-3 py-2 text-texto"
-        >
-          {funcionarios.map((funcionario) => (
-            <option key={funcionario.idFuncionario} value={funcionario.idFuncionario}>
-              {funcionario.nome}
-            </option>
-          ))}
-        </select>
-      </div>
-      <button
-        type="submit"
-        className="cursor-pointer rounded-pilula border border-borda bg-superficie px-4 py-2 font-bold text-texto hover:border-primaria"
-      >
+      <NativeSelect
+        name={nomeCampo}
+        label={rotulo}
+        size="sm"
+        defaultValue={selecionado.idFuncionario}
+        className="w-48"
+        options={funcionarios.map((funcionario) => ({
+          label: funcionario.nome,
+          value: funcionario.idFuncionario,
+        }))}
+      />
+      <Button type="submit" color="secondary" size="sm">
         Mudar
-      </button>
+      </Button>
     </form>
   );
 }

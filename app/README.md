@@ -1,6 +1,6 @@
 # Pedal Aberto, aplicação
 
-Aplicação web para acompanhar as reparações de bicicletas da oficina comunitária Pedal Aberto, da receção à entrega. Next.js (App Router) com React e TypeScript, API em route handlers, base de dados SQLite local através de `better-sqlite3` e estilos com Tailwind CSS (tokens em `src/app/globals.css`).
+Aplicação web para acompanhar as reparações de bicicletas da oficina comunitária Pedal Aberto, da receção à entrega. Next.js (App Router) com React e TypeScript, API em route handlers, base de dados SQLite local através de `better-sqlite3` e estilos com Tailwind CSS e componentes Untitled UI React (sobre React Aria), com identidade visual própria definida em `src/styles/theme.css` e `src/styles/identidade.css`.
 
 ## Pré-requisitos
 
@@ -26,11 +26,17 @@ O servidor fica disponível em http://localhost:3000. A aplicação tem os ecrã
 | Rota | Perfil | O que permite |
 |---|---|---|
 | `/` | — | Escolher o perfil de teste |
-| `/rececao` | Rececionista | Registar clientes, bicicletas e pedidos; listar e filtrar pedidos; atribuir mecânicos; cancelar pedidos no estado Recebido; confirmar entregas; consultar o histórico de progresso de cada pedido |
+| `/rececao` | Rececionista | Registar clientes, bicicletas e pedidos; listar, filtrar e ordenar pedidos por data (mais recentes ou mais antigos primeiro); atribuir mecânicos; cancelar pedidos no estado Recebido; confirmar entregas; consultar o histórico de progresso de cada pedido |
 | `/mecanico` | Mecânico | Escolher o mecânico; consultar os pedidos atribuídos; iniciar a reparação; registar progresso; concluir a reparação |
 | `/cliente` | Cliente | Consultar o estado, as datas e o histórico de progresso de um pedido pelo código |
 
 As listas e os ecrãs têm estados de carregamento (`loading.tsx`), de lista vazia e de erro (`error.tsx` com botão para tentar novamente). Todas as alterações passam pela API em `/api`; as regras de negócio continuam garantidas no servidor e na base de dados.
+
+## Identidade visual e componentes
+
+A identidade «Pedal Aberto» assenta em três cores: Asfalto `#1B262C` (tinta, títulos e superfícies escuras), Sinal `#E4572E` (laranja da marca e das ações) e Papel `#F4EEE2` (fundo). Os títulos usam Archivo e o texto corrido Inter. O logótipo (emblema com bicicleta) está em `src/components/Logotipo.tsx` e a ilustração animada da página inicial em `src/components/IlustracaoBicicleta.tsx`.
+
+Os componentes de base vieram do Untitled UI React e foram adaptados em `src/components/base/` (botões, campos, área de texto, seletor nativo e etiquetas). As mensagens de sucesso das ações desaparecem ao fim de 4 segundos; as de erro mantêm-se visíveis.
 
 ## Perfis de teste
 
@@ -97,7 +103,9 @@ app/
 ├── scripts/db_reset.mjs
 ├── src/
 │   ├── app/                 # layout, páginas e route handlers da API
-│   ├── components/
+│   ├── components/         # componentes dos ecrãs e base/ (Untitled UI adaptado)
+│   ├── styles/             # theme.css e identidade.css (tema e paleta)
+│   ├── utils/              # utilitários de classes (cx)
 │   └── lib/
 │       ├── dominio/         # tipos, estados, códigos e regras de negócio
 │       ├── persistencia/    # SQLite e repositórios

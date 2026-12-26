@@ -2,19 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent, type ReactElement } from "react";
-import MensagemFeedback, { type TipoMensagem } from "@/components/MensagemFeedback";
-import {
-  CLASSE_ACOES,
-  CLASSE_BLOCO,
-  CLASSE_BOTAO_PRIMARIO,
-  CLASSE_CAMPO,
-  CLASSE_CONTROLO,
-  CLASSE_DESCRICAO_BLOCO,
-  CLASSE_ETIQUETA,
-  CLASSE_FORMULARIO,
-  CLASSE_TEXTOAREA,
-  CLASSE_TITULO_BLOCO,
-} from "@/components/estilos_ui";
+import { Button } from "@/components/base/buttons/button";
+import { NativeSelect } from "@/components/base/select/select-native";
+import { TextArea } from "@/components/base/textarea/textarea";
+import { useFeedbackTemporario } from "@/components/feedback_temporario";
+import MensagemFeedback from "@/components/MensagemFeedback";
 import { chamarApi } from "@/components/resposta_api";
 import type { Bicicleta } from "@/lib/dominio/bicicleta";
 import type { Cliente } from "@/lib/dominio/cliente";
@@ -25,10 +17,6 @@ interface PropsFormularioRegistoPedido {
   clientes: Cliente[];
 }
 
-interface Mensagem {
-  tipo: TipoMensagem;
-  texto: string;
-}
 
 interface PedidoCriadoApi {
   codigo: string;
@@ -41,7 +29,8 @@ export default function FormularioRegistoPedido({
 }: PropsFormularioRegistoPedido): ReactElement {
   const router = useRouter();
   const [aEnviar, setAEnviar] = useState(false);
-  const [mensagem, setMensagem] = useState<Mensagem | null>(null);
+  const [versaoFormulario, setVersaoFormulario] = useState(0);
+  const { mensagem, mostrarMensagem, fecharMensagem } = useFeedbackTemporario();
 
   const clientePorId = useMemo(
     () => new Map(clientes.map((cliente) => [cliente.idCliente, cliente.nome])),
@@ -61,78 +50,73 @@ export default function FormularioRegistoPedido({
       descricaoAvaria: String(dados.get("descricaoAvaria") ?? ""),
     };
 
-    setMensagem(null);
+    fecharMensagem();
     setAEnviar(true);
     const resultado = await chamarApi<PedidoCriadoApi>("/api/pedidos", corpo);
     setAEnviar(false);
 
     if (!resultado.sucesso) {
-      setMensagem({ tipo: "erro", texto: resultado.erro });
+      mostrarMensagem("erro", resultado.erro);
       router.refresh();
       return;
     }
 
-    setMensagem({
-      tipo: "sucesso",
-      texto: `Pedido registado com o código ${resultado.dados.codigo}. Comunique o código ao cliente para consulta.`,
-    });
-    elementoFormulario.reset();
+    mostrarMensagem("sucesso", `Pedido registado com o código ${resultado.dados.codigo}. Comunique o código ao cliente para consulta.`);
+    setVersaoFormulario((versao) => versao + 1);
     router.refresh();
   }
 
   return (
-    <section className={CLASSE_BLOCO} aria-labelledby="titulo-registar-pedido">
-      <h3 id="titulo-registar-pedido" className={CLASSE_TITULO_BLOCO}>
-        Registar pedido
-      </h3>
+    <section
+      className="flex h-full flex-col rounded-xl border border-secondary bg-primary shadow-xs"
+      aria-labelledby="titulo-registar-pedido"
+    >
+      <div className="flex flex-col gap-1 border-b border-secondary px-5 py-4">
+        <h3 id="titulo-registar-pedido" className="text-md font-semibold text-primary">
+          Registar pedido
+        </h3>
+        <p className="text-sm text-tertiary">
+          O código é gerado automaticamente no formato PA-AAAA-NNNN e comunicado ao cliente.
+        </p>
+      </div>
+
       {rececionistaId === null ? (
-        <p className={CLASSE_DESCRICAO_BLOCO}>
+        <p className="flex-1 px-5 py-5 text-sm text-tertiary">
           Não há rececionistas registados na base de dados. Não é possível registar pedidos.
         </p>
       ) : bicicletas.length === 0 ? (
-        <p className={CLASSE_DESCRICAO_BLOCO}>
+        <p className="flex-1 px-5 py-5 text-sm text-tertiary">
           Ainda não há bicicletas registadas. Registe primeiro o cliente e a bicicleta.
         </p>
       ) : (
-        <>
-          <p className={CLASSE_DESCRICAO_BLOCO}>
-            Pedido para uma bicicleta registada. O código é gerado automaticamente no formato PA-AAAA-NNNN.
-          </p>
-          <form onSubmit={aoSubmeter} className={CLASSE_FORMULARIO} aria-busy={aEnviar}>
-            <div className={CLASSE_CAMPO}>
-              <label htmlFor="pedido-bicicleta" className={CLASSE_ETIQUETA}>
-                Bicicleta
-              </label>
-              <select id="pedido-bicicleta" name="bicicletaId" required className={CLASSE_CONTROLO}>
-                <option value="">Escolher bicicleta</option>
-                {bicicletas.map((bicicleta) => (
-                  <option key={bicicleta.idBicicleta} value={bicicleta.idBicicleta}>
-                    {bicicleta.marca} {bicicleta.modelo} — {bicicleta.numeroSerie} ·{" "}
-                    {clientePorId.get(bicicleta.clienteId) ?? bicicleta.clienteId}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className={CLASSE_CAMPO}>
-              <label htmlFor="pedido-descricao-avaria" className={CLASSE_ETIQUETA}>
-                Descrição da avaria
-              </label>
-              <textarea
-                id="pedido-descricao-avaria"
-                name="descricaoAvaria"
-                required
-                className={CLASSE_TEXTOAREA}
-                placeholder="O que o cliente indicou sobre a avaria"
-              />
-            </div>
-            <div className={CLASSE_ACOES}>
-              <button type="submit" disabled={aEnviar} className={CLASSE_BOTAO_PRIMARIO}>
-                {aEnviar ? "A registar…" : "Registar pedido"}
-              </button>
-            </div>
-            {mensagem !== null ? <MensagemFeedback tipo={mensagem.tipo} texto={mensagem.texto} /> : null}
-          </form>
-        </>
+        <form key={versaoFormulario} onSubmit={aoSubmeter} className="flex flex-1 flex-col gap-4 px-5 py-5" aria-busy={aEnviar}>
+          <NativeSelect
+            label="Bicicleta"
+            name="bicicletaId"
+            required
+            defaultValue=""
+            options={[
+              { label: "Escolher bicicleta", value: "" },
+              ...bicicletas.map((bicicleta) => ({
+                label: `${bicicleta.marca} ${bicicleta.modelo} — ${bicicleta.numeroSerie} · ${
+                  clientePorId.get(bicicleta.clienteId) ?? bicicleta.clienteId
+                }`,
+                value: bicicleta.idBicicleta,
+              })),
+            ]}
+          />
+          <TextArea
+            label="Descrição da avaria"
+            name="descricaoAvaria"
+            placeholder="O que o cliente indicou sobre a avaria"
+            rows={3}
+            isRequired
+          />
+          <Button type="submit" size="md" isLoading={aEnviar} showTextWhileLoading className="mt-auto">
+            Registar pedido
+          </Button>
+          {mensagem !== null ? <MensagemFeedback tipo={mensagem.tipo} texto={mensagem.texto} /> : null}
+        </form>
       )}
     </section>
   );

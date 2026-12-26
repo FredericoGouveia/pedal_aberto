@@ -1,105 +1,53 @@
 @import "tailwindcss";
+@import "../styles/theme.css";
+@import "../styles/identidade.css";
 
-:root {
-  color-scheme: light;
+@plugin "tailwindcss-animate";
+@plugin "tailwindcss-react-aria-components";
 
-  --cor-fundo: #f4f1e8;
-  --cor-superficie: #fffdf7;
-  --cor-superficie-alt: #ece8dc;
-  --cor-texto: #1d2a23;
-  --cor-texto-suave: #5a685f;
-  --cor-primaria: #17674a;
-  --cor-primaria-escura: #0e4734;
-  --cor-primaria-clara: #e2f0e8;
-  --cor-borda: #d7d1c2;
-  --cor-perigo: #9d3728;
-  --cor-perigo-escura: #7c2b1f;
-  --cor-perigo-clara: #f9e9e5;
+@custom-variant dark (&:where(.dark-mode, .dark-mode *));
+@custom-variant label (& [data-label]);
+@custom-variant focus-input-within (&:has(input:focus));
 
-  --cor-estado-recebido-fundo: #e4ebf3;
-  --cor-estado-recebido-texto: #24425f;
-  --cor-estado-reparacao-fundo: var(--cor-primaria-clara);
-  --cor-estado-reparacao-texto: var(--cor-primaria-escura);
-  --cor-estado-pronto-fundo: var(--cor-primaria);
-  --cor-estado-pronto-texto: var(--cor-superficie);
-  --cor-estado-entregue-fundo: var(--cor-superficie-alt);
-  --cor-estado-entregue-texto: var(--cor-texto-suave);
-  --cor-estado-cancelado-fundo: var(--cor-perigo-clara);
-  --cor-estado-cancelado-texto: var(--cor-perigo);
+@utility scrollbar-hide {
+    &::-webkit-scrollbar {
+        display: none;
+        -webkit-appearance: none;
+    }
 
-  --raio-s: 6px;
-  --raio-m: 12px;
-  --raio-g: 999px;
-
-  --fonte-base: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --fonte-monoespaco: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
-  --sombra-cartao: 0 10px 30px rgb(29 42 35 / 8%);
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
 
-@theme inline {
-  --color-fundo: var(--cor-fundo);
-  --color-superficie: var(--cor-superficie);
-  --color-superficie-alt: var(--cor-superficie-alt);
-  --color-texto: var(--cor-texto);
-  --color-texto-suave: var(--cor-texto-suave);
-  --color-primaria: var(--cor-primaria);
-  --color-primaria-escura: var(--cor-primaria-escura);
-  --color-primaria-clara: var(--cor-primaria-clara);
-  --color-borda: var(--cor-borda);
-  --color-perigo: var(--cor-perigo);
-  --color-perigo-escura: var(--cor-perigo-escura);
-  --color-perigo-clara: var(--cor-perigo-clara);
-  --color-estado-recebido-fundo: var(--cor-estado-recebido-fundo);
-  --color-estado-recebido-texto: var(--cor-estado-recebido-texto);
-  --color-estado-reparacao-fundo: var(--cor-estado-reparacao-fundo);
-  --color-estado-reparacao-texto: var(--cor-estado-reparacao-texto);
-  --color-estado-pronto-fundo: var(--cor-estado-pronto-fundo);
-  --color-estado-pronto-texto: var(--cor-estado-pronto-texto);
-  --color-estado-entregue-fundo: var(--cor-estado-entregue-fundo);
-  --color-estado-entregue-texto: var(--cor-estado-entregue-texto);
-  --color-estado-cancelado-fundo: var(--cor-estado-cancelado-fundo);
-  --color-estado-cancelado-texto: var(--cor-estado-cancelado-texto);
-
-  --font-sans: var(--fonte-base);
-  --font-mono: var(--fonte-monoespaco);
-
-  --radius-fino: var(--raio-s);
-  --radius-cartao: var(--raio-m);
-  --radius-pilula: var(--raio-g);
-
-  --shadow-cartao: var(--sombra-cartao);
+@utility transition-inherit-all {
+    transition-property: inherit;
+    transition-duration: inherit;
+    transition-timing-function: inherit;
 }
 
-@layer base {
-  html {
-    background: var(--cor-fundo);
-    color: var(--cor-texto);
-    font-family: var(--fonte-base);
-    line-height: 1.55;
-  }
+html,
+body {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-variant-ligatures: contextual;
+    font-kerning: normal;
+}
 
-  h1,
-  h2,
-  h3 {
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
+details summary::-webkit-details-marker {
+    display: none;
+}
 
-  h1 {
-    font-size: clamp(1.9rem, 4vw, 2.6rem);
-  }
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
 
-  h2 {
-    font-size: 1.35rem;
-  }
+input[type="number"] {
+    -moz-appearance: textfield;
+}
 
-  a {
-    color: var(--cor-primaria);
-  }
-
-  :focus-visible {
-    outline: 3px solid var(--cor-primaria);
-    outline-offset: 2px;
-  }
+input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
 }

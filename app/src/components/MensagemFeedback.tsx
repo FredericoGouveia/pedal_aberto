@@ -1,3 +1,4 @@
+import { AlertCircle, CheckCircle } from "@untitledui/icons";
 import type { ReactElement } from "react";
 
 export type TipoMensagem = "sucesso" | "erro";
@@ -7,17 +8,25 @@ interface PropsMensagemFeedback {
   texto: string;
 }
 
-const CLASSE_BASE = "m-0 rounded-fino border px-4 py-2 text-sm";
-
 export default function MensagemFeedback({ tipo, texto }: PropsMensagemFeedback): ReactElement {
-  const classeTipo =
-    tipo === "sucesso"
-      ? "border-primaria bg-primaria-clara text-primaria-escura"
-      : "border-perigo bg-perigo-clara text-perigo-escura";
+  const sucesso = tipo === "sucesso";
 
   return (
-    <p role="status" aria-live="polite" className={`${CLASSE_BASE} ${classeTipo}`}>
-      {texto}
+    <p
+      role="status"
+      aria-live="polite"
+      className={`flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm font-medium ring-1 ring-inset ${
+        sucesso
+          ? "bg-primary text-asfalto ring-secondary"
+          : "bg-brand-50 text-brand-900 ring-brand-200"
+      }`}
+    >
+      {sucesso ? (
+        <CheckCircle className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true" />
+      ) : (
+        <AlertCircle className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true" />
+      )}
+      <span>{texto}</span>
     </p>
   );
 }

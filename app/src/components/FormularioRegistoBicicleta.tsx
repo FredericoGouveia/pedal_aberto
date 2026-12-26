@@ -2,20 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactElement } from "react";
-import MensagemFeedback, { type TipoMensagem } from "@/components/MensagemFeedback";
-import {
-  CLASSE_ACOES,
-  CLASSE_BLOCO,
-  CLASSE_BOTAO_PRIMARIO,
-  CLASSE_CAMPO,
-  CLASSE_CONTROLO,
-  CLASSE_DESCRICAO_BLOCO,
-  CLASSE_ETIQUETA,
-  CLASSE_FORMULARIO,
-  CLASSE_OPCIONAL,
-  CLASSE_TEXTOAREA,
-  CLASSE_TITULO_BLOCO,
-} from "@/components/estilos_ui";
+import { Button } from "@/components/base/buttons/button";
+import { Input } from "@/components/base/input/input";
+import { NativeSelect } from "@/components/base/select/select-native";
+import { TextArea } from "@/components/base/textarea/textarea";
+import { useFeedbackTemporario } from "@/components/feedback_temporario";
+import MensagemFeedback from "@/components/MensagemFeedback";
 import { chamarApi } from "@/components/resposta_api";
 import type { Cliente } from "@/lib/dominio/cliente";
 
@@ -23,10 +15,6 @@ interface PropsFormularioRegistoBicicleta {
   clientes: Cliente[];
 }
 
-interface Mensagem {
-  tipo: TipoMensagem;
-  texto: string;
-}
 
 interface BicicletaCriadaApi {
   idBicicleta: string;
@@ -37,7 +25,8 @@ interface BicicletaCriadaApi {
 export default function FormularioRegistoBicicleta({ clientes }: PropsFormularioRegistoBicicleta): ReactElement {
   const router = useRouter();
   const [aEnviar, setAEnviar] = useState(false);
-  const [mensagem, setMensagem] = useState<Mensagem | null>(null);
+  const [versaoFormulario, setVersaoFormulario] = useState(0);
+  const { mensagem, mostrarMensagem, fecharMensagem } = useFeedbackTemporario();
 
   async function aoSubmeter(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault();
@@ -51,92 +40,62 @@ export default function FormularioRegistoBicicleta({ clientes }: PropsFormulario
       observacoes: String(dados.get("observacoes") ?? ""),
     };
 
-    setMensagem(null);
+    fecharMensagem();
     setAEnviar(true);
     const resultado = await chamarApi<BicicletaCriadaApi>("/api/bicicletas", corpo);
     setAEnviar(false);
 
     if (!resultado.sucesso) {
-      setMensagem({ tipo: "erro", texto: resultado.erro });
+      mostrarMensagem("erro", resultado.erro);
       router.refresh();
       return;
     }
 
-    setMensagem({
-      tipo: "sucesso",
-      texto: `Bicicleta registada: ${resultado.dados.marca} ${resultado.dados.modelo} (${resultado.dados.idBicicleta}).`,
-    });
-    elementoFormulario.reset();
+    mostrarMensagem("sucesso", `Bicicleta registada: ${resultado.dados.marca} ${resultado.dados.modelo} (${resultado.dados.idBicicleta}).`);
+    setVersaoFormulario((versao) => versao + 1);
     router.refresh();
   }
 
   return (
-    <section className={CLASSE_BLOCO} aria-labelledby="titulo-registar-bicicleta">
-      <h3 id="titulo-registar-bicicleta" className={CLASSE_TITULO_BLOCO}>
-        Registar bicicleta
-      </h3>
+    <section
+      className="flex h-full flex-col rounded-xl border border-secondary bg-primary shadow-xs"
+      aria-labelledby="titulo-registar-bicicleta"
+    >
+      <div className="flex flex-col gap-1 border-b border-secondary px-5 py-4">
+        <h3 id="titulo-registar-bicicleta" className="text-md font-semibold text-primary">
+          Registar bicicleta
+        </h3>
+        <p className="text-sm text-tertiary">Bicicleta de um cliente já registado. O número de série não pode repetir.</p>
+      </div>
+
       {clientes.length === 0 ? (
-        <p className={CLASSE_DESCRICAO_BLOCO}>
+        <p className="flex-1 px-5 py-5 text-sm text-tertiary">
           Ainda não há clientes registados. Registe primeiro um cliente para poder registar a bicicleta.
         </p>
       ) : (
-        <>
-          <p className={CLASSE_DESCRICAO_BLOCO}>
-            Bicicleta de um cliente já registado. O número de série não pode repetir.
-          </p>
-          <form onSubmit={aoSubmeter} className={CLASSE_FORMULARIO} aria-busy={aEnviar}>
-            <div className={CLASSE_CAMPO}>
-              <label htmlFor="bicicleta-cliente" className={CLASSE_ETIQUETA}>
-                Cliente
-              </label>
-              <select id="bicicleta-cliente" name="clienteId" required className={CLASSE_CONTROLO}>
-                <option value="">Escolher cliente</option>
-                {clientes.map((cliente) => (
-                  <option key={cliente.idCliente} value={cliente.idCliente}>
-                    {cliente.nome} ({cliente.idCliente})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className={CLASSE_CAMPO}>
-              <label htmlFor="bicicleta-marca" className={CLASSE_ETIQUETA}>
-                Marca
-              </label>
-              <input id="bicicleta-marca" name="marca" type="text" required autoComplete="off" className={CLASSE_CONTROLO} />
-            </div>
-            <div className={CLASSE_CAMPO}>
-              <label htmlFor="bicicleta-modelo" className={CLASSE_ETIQUETA}>
-                Modelo
-              </label>
-              <input id="bicicleta-modelo" name="modelo" type="text" required autoComplete="off" className={CLASSE_CONTROLO} />
-            </div>
-            <div className={CLASSE_CAMPO}>
-              <label htmlFor="bicicleta-numero-serie" className={CLASSE_ETIQUETA}>
-                Número de série
-              </label>
-              <input
-                id="bicicleta-numero-serie"
-                name="numeroSerie"
-                type="text"
-                required
-                autoComplete="off"
-                className={CLASSE_CONTROLO}
-              />
-            </div>
-            <div className={CLASSE_CAMPO}>
-              <label htmlFor="bicicleta-observacoes" className={CLASSE_ETIQUETA}>
-                Observações <span className={CLASSE_OPCIONAL}>(opcional)</span>
-              </label>
-              <textarea id="bicicleta-observacoes" name="observacoes" className={CLASSE_TEXTOAREA} />
-            </div>
-            <div className={CLASSE_ACOES}>
-              <button type="submit" disabled={aEnviar} className={CLASSE_BOTAO_PRIMARIO}>
-                {aEnviar ? "A registar…" : "Registar bicicleta"}
-              </button>
-            </div>
-            {mensagem !== null ? <MensagemFeedback tipo={mensagem.tipo} texto={mensagem.texto} /> : null}
-          </form>
-        </>
+        <form key={versaoFormulario} onSubmit={aoSubmeter} className="flex flex-1 flex-col gap-4 px-5 py-5" aria-busy={aEnviar}>
+          <NativeSelect
+            label="Cliente"
+            name="clienteId"
+            required
+            defaultValue=""
+            options={[
+              { label: "Escolher cliente", value: "" },
+              ...clientes.map((cliente) => ({
+                label: `${cliente.nome} (${cliente.idCliente})`,
+                value: cliente.idCliente,
+              })),
+            ]}
+          />
+          <Input label="Marca" name="marca" placeholder="Ex.: Orbit" isRequired />
+          <Input label="Modelo" name="modelo" placeholder="Ex.: City 200" isRequired />
+          <Input label="Número de série" name="numeroSerie" placeholder="Ex.: SN-0001" isRequired />
+          <TextArea label="Observações (opcional)" name="observacoes" placeholder="Detalhes da bicicleta" rows={2} />
+          <Button type="submit" size="md" isLoading={aEnviar} showTextWhileLoading className="mt-auto">
+            Registar bicicleta
+          </Button>
+          {mensagem !== null ? <MensagemFeedback tipo={mensagem.tipo} texto={mensagem.texto} /> : null}
+        </form>
       )}
     </section>
   );

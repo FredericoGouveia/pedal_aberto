@@ -1,8 +1,9 @@
-import type { ReactElement, ReactNode } from "react";
-import { formatarDataHora } from "@/components/datas_ecra";
+import { ChevronRight } from "@untitledui/icons";
 import EstadoBadge from "@/components/EstadoBadge";
 import HistoricoProgresso from "@/components/HistoricoProgresso";
+import { formatarDataHora } from "@/components/datas_ecra";
 import type { PedidoDetalhado } from "@/lib/dominio/pedido_consulta";
+import type { ReactElement, ReactNode } from "react";
 
 interface PropsCartaoPedido {
   pedido: PedidoDetalhado;
@@ -46,64 +47,92 @@ export default function CartaoPedido({
 
   return (
     <article
-      className="flex flex-col gap-4 rounded-cartao border border-borda bg-superficie p-6 shadow-cartao"
+      className="overflow-hidden rounded-2xl border border-secondary bg-primary shadow-xs"
       aria-labelledby={idTitulo}
     >
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h3 id={idTitulo} className="m-0 font-mono text-[1.05rem] font-bold tracking-[0.02em]">
-          {pedido.codigo}
-        </h3>
-        <EstadoBadge estado={pedido.estado} />
-        <span className="text-sm text-texto-suave">Entrada: {formatarDataHora(pedido.dataEntrada)}</span>
-      </header>
+      <div className="flex flex-col gap-5 px-5 py-5 md:px-6">
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h3 id={idTitulo} className="rounded-md bg-tertiary px-2 py-0.5 font-mono text-sm font-semibold tracking-tight text-asfalto">
+                {pedido.codigo}
+              </h3>
+              <EstadoBadge estado={pedido.estado} />
+            </div>
+            <p className="text-xs text-tertiary">Entrada: {formatarDataHora(pedido.dataEntrada)}</p>
+          </div>
+        </header>
 
-      <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-x-6 gap-y-4">
-        {mostrarCliente ? (
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+          {mostrarCliente ? (
+            <div className="min-w-0">
+              <dt className="text-xs font-medium text-tertiary">Cliente</dt>
+              <dd className="mt-0.5 text-sm font-medium text-primary">
+                {pedido.cliente.nome}
+                {mostrarContacto ? (
+                  <span className="mt-0.5 block text-xs font-normal text-tertiary">
+                    {pedido.cliente.telefone} · {pedido.cliente.email}
+                  </span>
+                ) : null}
+              </dd>
+            </div>
+          ) : null}
+
           <div className="min-w-0">
-            <dt className="mb-0.5 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-texto-suave">Cliente</dt>
-            <dd className="m-0">
-              {pedido.cliente.nome}
-              {mostrarContacto ? ` · ${pedido.cliente.telefone}` : ""}
+            <dt className="text-xs font-medium text-tertiary">Bicicleta</dt>
+            <dd className="mt-0.5 text-sm font-medium text-primary">
+              {pedido.bicicleta.marca} {pedido.bicicleta.modelo}{" "}
+              <span className="whitespace-nowrap font-normal text-tertiary">
+                ({pedido.bicicleta.numeroSerie})
+              </span>
+              {pedido.bicicleta.observacoes !== null ? (
+                <span className="mt-0.5 block text-xs font-normal text-tertiary">
+                  {pedido.bicicleta.observacoes}
+                </span>
+              ) : null}
             </dd>
           </div>
+
+          <div className="min-w-0">
+            <dt className="text-xs font-medium text-tertiary">Mecânico</dt>
+            <dd className="mt-0.5 text-sm font-medium text-primary">
+              {pedido.mecanico === null ? (
+                <span className="font-normal text-tertiary">Sem mecânico atribuído</span>
+              ) : (
+                pedido.mecanico.nome
+              )}
+            </dd>
+          </div>
+
+          <div className="min-w-0 sm:col-span-2 lg:col-span-4">
+            <dt className="text-xs font-medium text-tertiary">Descrição da avaria</dt>
+            <dd className="mt-0.5 text-sm text-secondary">{pedido.descricaoAvaria}</dd>
+          </div>
+        </dl>
+
+        {datas.length > 0 ? (
+          <dl className="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-secondary pt-4 text-xs">
+            {datas.map((data) => (
+              <div key={data.rotulo} className="flex items-center gap-1.5">
+                <dt className="font-medium text-tertiary">{data.rotulo}:</dt>
+                <dd className="text-secondary">{formatarDataHora(data.valor)}</dd>
+              </div>
+            ))}
+          </dl>
         ) : null}
-        <div className="min-w-0">
-          <dt className="mb-0.5 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-texto-suave">Bicicleta</dt>
-          <dd className="m-0">
-            {pedido.bicicleta.marca} {pedido.bicicleta.modelo}{" "}
-            <span className="whitespace-nowrap text-sm text-texto-suave">({pedido.bicicleta.numeroSerie})</span>
-            {pedido.bicicleta.observacoes !== null ? (
-              <span className="block text-sm text-texto-suave">{pedido.bicicleta.observacoes}</span>
-            ) : null}
-          </dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="mb-0.5 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-texto-suave">Mecânico</dt>
-          <dd className="m-0">{pedido.mecanico === null ? "Sem mecânico atribuído" : pedido.mecanico.nome}</dd>
-        </div>
-        <div className="col-span-full min-w-0">
-          <dt className="mb-0.5 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-texto-suave">
-            Descrição da avaria
-          </dt>
-          <dd className="m-0">{pedido.descricaoAvaria}</dd>
-        </div>
-      </dl>
+      </div>
 
-      {datas.length > 0 ? (
-        <p className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-sm text-texto-suave">
-          {datas.map((data) => (
-            <span key={data.rotulo}>
-              <span className="font-semibold">{data.rotulo}:</span> {formatarDataHora(data.valor)}
-            </span>
-          ))}
-        </p>
-      ) : null}
-
-      <details className="border-t border-dashed border-borda pt-4" open={historicoAberto}>
-        <summary className="cursor-pointer text-[0.92rem] font-bold text-primaria-escura">
+      <details className="group border-t border-secondary" open={historicoAberto}>
+        <summary className="flex cursor-pointer items-center gap-1.5 px-5 py-3.5 text-sm font-medium text-secondary transition duration-100 ease-linear hover:bg-primary_hover md:px-6">
+          <ChevronRight
+            className="size-4 text-fg-quaternary transition-transform duration-100 group-open:rotate-90"
+            aria-hidden="true"
+          />
           Histórico de progresso ({pedido.registosProgresso.length})
         </summary>
-        <HistoricoProgresso registos={pedido.registosProgresso} />
+        <div className="px-5 pb-5 md:px-6">
+          <HistoricoProgresso registos={pedido.registosProgresso} />
+        </div>
       </details>
 
       {acoes}

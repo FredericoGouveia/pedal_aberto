@@ -2,25 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactElement } from "react";
-import MensagemFeedback, { type TipoMensagem } from "@/components/MensagemFeedback";
-import {
-  CLASSE_ACOES,
-  CLASSE_BLOCO,
-  CLASSE_BOTAO_PRIMARIO,
-  CLASSE_CAMPO,
-  CLASSE_CONTROLO,
-  CLASSE_DESCRICAO_BLOCO,
-  CLASSE_ETIQUETA,
-  CLASSE_FORMULARIO,
-  CLASSE_OPCIONAL,
-  CLASSE_TITULO_BLOCO,
-} from "@/components/estilos_ui";
+import { Button } from "@/components/base/buttons/button";
+import { Input } from "@/components/base/input/input";
+import { useFeedbackTemporario } from "@/components/feedback_temporario";
+import MensagemFeedback from "@/components/MensagemFeedback";
 import { chamarApi } from "@/components/resposta_api";
 
-interface Mensagem {
-  tipo: TipoMensagem;
-  texto: string;
-}
 
 interface ClienteCriadoApi {
   idCliente: string;
@@ -30,7 +17,8 @@ interface ClienteCriadoApi {
 export default function FormularioRegistoCliente(): ReactElement {
   const router = useRouter();
   const [aEnviar, setAEnviar] = useState(false);
-  const [mensagem, setMensagem] = useState<Mensagem | null>(null);
+  const [versaoFormulario, setVersaoFormulario] = useState(0);
+  const { mensagem, mostrarMensagem, fecharMensagem } = useFeedbackTemporario();
 
   async function aoSubmeter(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault();
@@ -43,77 +31,42 @@ export default function FormularioRegistoCliente(): ReactElement {
       morada: String(dados.get("morada") ?? ""),
     };
 
-    setMensagem(null);
+    fecharMensagem();
     setAEnviar(true);
     const resultado = await chamarApi<ClienteCriadoApi>("/api/clientes", corpo);
     setAEnviar(false);
 
     if (!resultado.sucesso) {
-      setMensagem({ tipo: "erro", texto: resultado.erro });
+      mostrarMensagem("erro", resultado.erro);
       router.refresh();
       return;
     }
 
-    setMensagem({
-      tipo: "sucesso",
-      texto: `Cliente ${resultado.dados.nome} registado com o identificador ${resultado.dados.idCliente}.`,
-    });
-    elementoFormulario.reset();
+    mostrarMensagem("sucesso", `Cliente ${resultado.dados.nome} registado com o identificador ${resultado.dados.idCliente}.`);
+    setVersaoFormulario((versao) => versao + 1);
     router.refresh();
   }
 
   return (
-    <section className={CLASSE_BLOCO} aria-labelledby="titulo-registar-cliente">
-      <h3 id="titulo-registar-cliente" className={CLASSE_TITULO_BLOCO}>
-        Registar cliente
-      </h3>
-      <p className={CLASSE_DESCRICAO_BLOCO}>
-        Cliente que ainda não existe no sistema. Nome, telefone e email são obrigatórios.
-      </p>
-      <form onSubmit={aoSubmeter} className={CLASSE_FORMULARIO} aria-busy={aEnviar}>
-        <div className={CLASSE_CAMPO}>
-          <label htmlFor="cliente-nome" className={CLASSE_ETIQUETA}>
-            Nome
-          </label>
-          <input id="cliente-nome" name="nome" type="text" required autoComplete="off" className={CLASSE_CONTROLO} />
-        </div>
-        <div className={CLASSE_CAMPO}>
-          <label htmlFor="cliente-telefone" className={CLASSE_ETIQUETA}>
-            Telefone
-          </label>
-          <input
-            id="cliente-telefone"
-            name="telefone"
-            type="tel"
-            required
-            autoComplete="off"
-            className={CLASSE_CONTROLO}
-          />
-        </div>
-        <div className={CLASSE_CAMPO}>
-          <label htmlFor="cliente-email" className={CLASSE_ETIQUETA}>
-            Email
-          </label>
-          <input
-            id="cliente-email"
-            name="email"
-            type="email"
-            required
-            autoComplete="off"
-            className={CLASSE_CONTROLO}
-          />
-        </div>
-        <div className={CLASSE_CAMPO}>
-          <label htmlFor="cliente-morada" className={CLASSE_ETIQUETA}>
-            Morada <span className={CLASSE_OPCIONAL}>(opcional)</span>
-          </label>
-          <input id="cliente-morada" name="morada" type="text" autoComplete="off" className={CLASSE_CONTROLO} />
-        </div>
-        <div className={CLASSE_ACOES}>
-          <button type="submit" disabled={aEnviar} className={CLASSE_BOTAO_PRIMARIO}>
-            {aEnviar ? "A registar…" : "Registar cliente"}
-          </button>
-        </div>
+    <section
+      className="flex h-full flex-col rounded-xl border border-secondary bg-primary shadow-xs"
+      aria-labelledby="titulo-registar-cliente"
+    >
+      <div className="flex flex-col gap-1 border-b border-secondary px-5 py-4">
+        <h3 id="titulo-registar-cliente" className="text-md font-semibold text-primary">
+          Registar cliente
+        </h3>
+        <p className="text-sm text-tertiary">Cliente que ainda não existe no sistema.</p>
+      </div>
+
+      <form key={versaoFormulario} onSubmit={aoSubmeter} className="flex flex-1 flex-col gap-4 px-5 py-5" aria-busy={aEnviar}>
+        <Input label="Nome" name="nome" placeholder="Nome completo" isRequired />
+        <Input label="Telefone" name="telefone" type="tel" placeholder="912 345 678" isRequired />
+        <Input label="Email" name="email" type="email" placeholder="nome@exemplo.pt" isRequired />
+        <Input label="Morada (opcional)" name="morada" placeholder="Rua, número, localidade" />
+        <Button type="submit" size="md" isLoading={aEnviar} showTextWhileLoading className="mt-auto">
+          Registar cliente
+        </Button>
         {mensagem !== null ? <MensagemFeedback tipo={mensagem.tipo} texto={mensagem.texto} /> : null}
       </form>
     </section>

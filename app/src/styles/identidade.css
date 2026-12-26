@@ -1,0 +1,160 @@
+/*
+ * Identidade visual "Pedal Aberto"
+ * ---------------------------------
+ * Três cores base:
+ *   Asfalto  #1B262C  — tinta, títulos, rodapé e superfícies escuras
+ *   Sinal    #E4572E  — laranja de sinalização: marca, destaques e ações (escala brand)
+ *   Papel    #F4EEE2  — creme de papel de oficina para o fundo das páginas
+ * Todos os tons derivam destas três famílias (laranja, tinta e areia).
+ */
+
+@theme inline {
+    --color-asfalto: #1b262c;
+    --color-sinal: #e4572e;
+    --color-papel: #f4eee2;
+    --color-papel-claro: #fffdf9;
+}
+
+:root {
+    /* Escala da marca: laranja-sinal */
+    --color-brand-25: #fff9f5;
+    --color-brand-50: #fff2ea;
+    --color-brand-100: #ffe2d2;
+    --color-brand-200: #ffc6ac;
+    --color-brand-300: #ffa07a;
+    --color-brand-400: #f87a4d;
+    --color-brand-500: #e4572e;
+    --color-brand-600: #c2410c;
+    --color-brand-700: #9d340f;
+    --color-brand-800: #7e2b12;
+    --color-brand-900: #642513;
+    --color-brand-950: #35120a;
+
+    /* Neutros quentes: tinta e areia */
+    --color-neutral-25: #fcfaf6;
+    --color-neutral-50: #faf6ee;
+    --color-neutral-100: #f4eee2;
+    --color-neutral-200: #e8dfce;
+    --color-neutral-300: #d6c9b2;
+    --color-neutral-400: #ab9e89;
+    --color-neutral-500: #827868;
+    --color-neutral-600: #665e51;
+    --color-neutral-700: #4b463e;
+    --color-neutral-800: #2a343a;
+    --color-neutral-900: #1b262c;
+    --color-neutral-950: #11181c;
+
+    /* Superfícies: papel claro em vez de branco e creme como fundo */
+    --color-bg-primary: #fffdf9;
+    --color-bg-primary_alt: #fffdf9;
+    --color-bg-primary_hover: #fbf4e8;
+    --color-bg-secondary: #f4eee2;
+    --color-bg-secondary_alt: #f9f4ea;
+    --color-bg-secondary_hover: #eee6d5;
+    --color-bg-tertiary: #ebe4d4;
+    --color-bg-quaternary: #e1d6c0;
+    --color-bg-active: #fbf3e6;
+    --color-bg-brand-section: #1b262c;
+    --color-bg-brand-section_subtle: #24323a;
+
+    /* Tipografia de display: Archivo para títulos (Inter no texto corrido) */
+    --font-display: var(--font-archivo), "Archivo", var(--font-inter), sans-serif;
+}
+
+::selection {
+    background-color: var(--color-brand-500);
+    color: #fffdf9;
+}
+
+
+/* ---------- Animação da bicicleta (loop infinito, "a andar para a frente") ---------- */
+@keyframes roda-a-rodar {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes estrada-a-passar {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-120px);
+    }
+}
+
+@keyframes bicicleta-a-pedalar {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-2.4px);
+    }
+}
+
+@keyframes corrente-a-andar {
+    from {
+        stroke-dashoffset: 0;
+    }
+    to {
+        stroke-dashoffset: -12;
+    }
+}
+
+@keyframes projeto-a-rodar {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.anim-roda {
+    transform-box: view-box;
+    animation: roda-a-rodar 2.2s linear infinite;
+}
+
+.anim-estrada {
+    animation: estrada-a-passar 0.55s linear infinite;
+}
+
+.anim-bicicleta {
+    animation: bicicleta-a-pedalar 1.1s ease-in-out infinite;
+}
+
+.anim-manivela {
+    transform-box: view-box;
+    animation: roda-a-rodar 2.2s linear infinite;
+}
+
+.anim-pedal {
+    transform-box: view-box;
+    animation: roda-a-rodar 2.2s linear infinite reverse;
+}
+
+.anim-corrente {
+    animation: corrente-a-andar 0.35s linear infinite;
+}
+
+.anim-projeto {
+    transform-box: view-box;
+    transform-origin: 262px 186px;
+    animation: projeto-a-rodar 70s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .anim-roda,
+    .anim-estrada,
+    .anim-bicicleta,
+    .anim-manivela,
+    .anim-pedal,
+    .anim-corrente,
+    .anim-projeto {
+        animation: none !important;
+    }
+}

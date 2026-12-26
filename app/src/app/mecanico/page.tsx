@@ -1,8 +1,12 @@
+import { Tool02 } from "@untitledui/icons";
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import AcoesPedidoMecanico from "@/components/AcoesPedidoMecanico";
+import { Badge } from "@/components/base/badges/badges";
 import CabecalhoEcra from "@/components/CabecalhoEcra";
 import CartaoPedido from "@/components/CartaoPedido";
+import EstadoVazio from "@/components/EstadoVazio";
+import MensagemFeedback from "@/components/MensagemFeedback";
 import SeletorFuncionario from "@/components/SeletorFuncionario";
 import { lerParametro, type ValorParametro } from "@/components/parametros_url";
 import type { PedidoDetalhado } from "@/lib/dominio/pedido_consulta";
@@ -31,15 +35,16 @@ export default async function PaginaMecanico({ searchParams }: PropsPaginaMecani
 
   if (mecanicoAtual === null) {
     return (
-      <div>
+      <div className="flex flex-col gap-8">
         <CabecalhoEcra
           etiqueta="Perfil de teste · Mecânico"
           titulo="Mecânico"
           descricao="Pedidos atribuídos e atualizações do progresso da reparação."
         />
-        <p className="rounded-cartao bg-perigo-clara p-4 text-perigo-escura">
-          Não há mecânicos registados na base de dados. Confirme os dados iniciais com npm run db:reset.
-        </p>
+        <MensagemFeedback
+          tipo="erro"
+          texto="Não há mecânicos registados na base de dados. Confirme os dados iniciais com npm run db:reset."
+        />
       </div>
     );
   }
@@ -50,46 +55,46 @@ export default async function PaginaMecanico({ searchParams }: PropsPaginaMecani
   );
 
   return (
-    <div>
+    <div className="flex flex-col gap-8">
       <CabecalhoEcra
         etiqueta="Perfil de teste · Mecânico"
         titulo="Mecânico"
         descricao="Pedidos atribuídos a cada mecânico, com o início, o progresso e a conclusão da reparação."
+        acoes={
+          <SeletorFuncionario
+            acao="/mecanico"
+            nomeCampo="mecanicoId"
+            rotulo="Mecânico"
+            funcionarios={mecanicos.map((mecanico) => ({
+              idFuncionario: mecanico.idFuncionario,
+              nome: mecanico.nome,
+            }))}
+            selecionadoId={mecanicoAtual.idFuncionario}
+          />
+        }
       />
 
-      <section className="mb-10" aria-labelledby="titulo-mecanico">
-        <h2 id="titulo-mecanico" className="mb-2">
-          Mecânico em serviço
-        </h2>
-        <SeletorFuncionario
-          acao="/mecanico"
-          nomeCampo="mecanicoId"
-          rotulo="Mecânico"
-          funcionarios={mecanicos.map((mecanico) => ({
-            idFuncionario: mecanico.idFuncionario,
-            nome: mecanico.nome,
-          }))}
-          selecionadoId={mecanicoAtual.idFuncionario}
-        />
-      </section>
-
-      <section className="mb-10" aria-labelledby="titulo-atribuidos">
-        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-          <h2 id="titulo-atribuidos" className="m-0">
-            Pedidos atribuídos
-          </h2>
-          <p className="m-0 text-sm text-texto-suave">
-            {pedidos.length === 1 ? "1 pedido" : `${pedidos.length} pedidos`}
-          </p>
+      <section aria-labelledby="titulo-atribuidos" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <h2 id="titulo-atribuidos" className="text-lg font-semibold text-primary">
+              Pedidos atribuídos
+            </h2>
+            <Badge type="pill-color" size="sm" color="gray">
+              {pedidos.length}
+            </Badge>
+          </div>
         </div>
-        <p className="mb-4 mt-0 text-sm text-texto-suave">
+        <p className="text-sm text-tertiary">
           Só é possível iniciar, registar progresso ou concluir os pedidos atribuídos a {mecanicoAtual.nome}.
         </p>
 
         {pedidos.length === 0 ? (
-          <p className="mt-4 rounded-cartao border border-dashed border-borda bg-superficie p-6 text-center text-texto-suave">
-            Não tem pedidos atribuídos de momento.
-          </p>
+          <EstadoVazio
+            titulo="Sem pedidos atribuídos"
+            descricao="Não tem pedidos atribuídos de momento. Escolha outro mecânico ou aguarde uma nova atribuição."
+            icone={Tool02}
+          />
         ) : (
           <div className="flex flex-col gap-4">
             {pedidos.map((pedido) => (
