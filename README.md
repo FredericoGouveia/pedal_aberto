@@ -13,7 +13,7 @@ A oficina comunitária Pedal Aberto recebe bicicletas para reparação. O objeti
 
 ## Stack
 
-JavaScript/TypeScript, React e Next.js (Node.js no backend).
+JavaScript/TypeScript, React, Next.js (Node.js no backend) e Tailwind CSS.
 
 ## Conteúdo do repositório
 
